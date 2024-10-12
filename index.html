@@ -427,57 +427,58 @@ document.addEventListener('click', function (event) {
 
 
 
-            // ボトムシートのドラッグによる開閉
-            let isDragging = false;
-            let startY = 0;
-            let startHeight = 0;
+let isDragging = false;
+let startY = 0;
+let startHeight = 0;
 
-            const dragBar = document.getElementById('dragBar');
+const dragBar = document.getElementById('dragBar');
+const bottomSheet = document.getElementById('bottomSheet'); // bottomSheet の要素を取得
 
-            dragBar.addEventListener('mousedown', function (e) {
-                isDragging = true;
-                startY = e.clientY;
-                startHeight = bottomSheet.offsetHeight;
-                document.body.style.cursor = 'ns-resize'; // ドラッグ中のカーソル
-                bottomSheet.style.transition = 'none'; // ドラッグ中はトランジションを無効化
-            });
+// マウスイベントによる開閉
+dragBar.addEventListener('mousedown', function (e) {
+    isDragging = true;
+    startY = e.clientY;
+    startHeight = bottomSheet.offsetHeight;
+    document.body.style.cursor = 'ns-resize'; // ドラッグ中のカーソル
+    bottomSheet.style.transition = 'none'; // ドラッグ中はトランジションを無効化
+});
 
-            document.addEventListener('mousemove', function (e) {
-                if (!isDragging) return;
-                const deltaY = e.clientY - startY;
-                const newHeight = Math.max(startHeight - deltaY, 100); // 最小高さを100pxに設定
-                bottomSheet.style.height = newHeight + 'px';
-            });
+document.addEventListener('mousemove', function (e) {
+    if (!isDragging) return;
+    const deltaY = e.clientY - startY;
+    const newHeight = Math.max(startHeight - deltaY, 100); // 最小高さを100pxに設定
+    bottomSheet.style.height = newHeight + 'px';
+});
 
-            document.addEventListener('mouseup', function () {
-                if (isDragging) {
-                    isDragging = false;
-                    document.body.style.cursor = 'default'; // カーソルを元に戻す
-                    bottomSheet.style.transition = 'height 0.3s ease'; // ドラッグ終了後にトランジションを再度有効化
-                }
-            });
+document.addEventListener('mouseup', function () {
+    if (isDragging) {
+        isDragging = false;
+        document.body.style.cursor = 'default'; // カーソルを元に戻す
+        bottomSheet.style.transition = 'height 0.3s ease'; // ドラッグ終了後にトランジションを再度有効化
+    }
+});
 
-            // タッチイベントによる開閉
-            dragBar.addEventListener('touchstart', function (e) {
-                isDragging = true;
-                startY = e.touches[0].clientY;
-                startHeight = bottomSheet.offsetHeight;
-                bottomSheet.style.transition = 'none'; // ドラッグ中はトランジションを無効化
-            });
+// タッチイベントによる開閉
+dragBar.addEventListener('touchstart', function (e) {
+    isDragging = true;
+    startY = e.touches[0].clientY;
+    startHeight = bottomSheet.offsetHeight;
+    bottomSheet.style.transition = 'none'; // ドラッグ中はトランジションを無効化
+});
 
-            document.addEventListener('touchmove', function (e) {
-                if (!isDragging) return;
-                const deltaY = e.touches[0].clientY - startY;
-                const newHeight = Math.max(startHeight - deltaY, 100); // 最小高さを100pxに設定
-                bottomSheet.style.height = newHeight + 'px';
-            });
+document.addEventListener('touchmove', function (e) {
+    if (!isDragging) return;
+    const deltaY = e.touches[0].clientY - startY;
+    const newHeight = Math.max(startHeight - deltaY, 100); // 最小高さを100pxに設定
+    bottomSheet.style.height = newHeight + 'px';
+});
 
-            document.addEventListener('touchend', function () {
-                if (isDragging) {
-                    isDragging = false;
-                    bottomSheet.style.transition = 'height 0.3s ease'; // ドラッグ終了後にトランジションを再度有効化
-                }
-            });
+document.addEventListener('touchend', function () {
+    if (isDragging) {
+        isDragging = false;
+        bottomSheet.style.transition = 'height 0.3s ease'; // ドラッグ終了後にトランジションを再度有効化
+    }
+});
 
             // ホームボタンのクリック時の処理
         homeButton.addEventListener('click', function () {
