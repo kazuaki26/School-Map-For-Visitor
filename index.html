@@ -316,9 +316,19 @@ const map = new ol.Map({
                                 eventList.innerHTML = `
                                     <h3>体育館の企画一覧</h3>
                                     <ul>
-                                        <li><img src="img/halloween-4585684_1280.jpg" alt="Event 3" width="100" /><span>企画C</span></li>
-                                        <li><img src="img/halloween-4585684_1280.jpg" alt="Event 4" width="100" /><span>企画D</span></li>
+                                        <li>
+                                            <div style="display: flex; align-items: center; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); padding: 10px; border-radius: 5px; background-color: #fff; margin-bottom: 10px;">
+                                                <img src="img/halloween-4585684_1280.jpg" alt="Event 3" width="100" style="margin-right: 10px; border-radius: 5px;"/>
+                                                <span>企画C</span>
+                                            </div>
+                                            
+                                            <div style="display: flex; align-items: center; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); padding: 10px; border-radius: 5px; background-color: #fff; margin-bottom: 10px;">
+                                                <img src="img/halloween-4585684_1280.jpg" alt="Event 4" width="100" style="margin-right: 10px; border-radius: 5px;"/>
+                                                <span>企画D</span>
+                                            </div>
+                                        </li>
                                     </ul>`;
+
 
                                 // 画面の中心を移動
                                 map.getView().animate({
