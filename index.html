@@ -471,6 +471,7 @@ document.addEventListener('touchmove', function (e) {
     const deltaY = e.touches[0].clientY - startY;
     const newHeight = Math.max(startHeight - deltaY, 100); // 最小高さを100pxに設定
     bottomSheet.style.height = newHeight + 'px';
+    e.preventDefault(); // スクロールを防止
 });
 
 document.addEventListener('touchend', function () {
