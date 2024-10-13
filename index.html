@@ -61,7 +61,7 @@
 
             /* Fully expanded view */
             #bottomSheet.expanded {
-                height: 90%;
+                height: 50%;
             }
 
             /* Bottom Sheet スタイル */
@@ -231,13 +231,13 @@ const map = new ol.Map({
             });
             map.addLayer(High3);
 
-
             const bottomSheet = document.getElementById('bottomSheet');
             const facilityName = document.getElementById('facilityName');
             const facilityDetails = document.getElementById('facilityDetails');
             const eventList = document.getElementById('eventList');
             const homeButton = document.getElementById('homeButton');
             const eventListButton = document.getElementById('eventListButton');
+            let pinLayer = null;
 
             // 施設ポリゴンをクリックした時の処理
             map.on('singleclick', function (evt) {
@@ -270,6 +270,47 @@ const map = new ol.Map({
                                             </div>
                                         </li>
                                     </ul>`;
+
+                                // 画面の中心を移動
+                                map.getView().animate({
+                                    center: ol.proj.fromLonLat([139.41713, 35.89102]),
+                                    duration: 1000 // アニメーションの時間を1秒に設定
+                                });
+
+                                // 既存のピンを削除
+                                if (pinLayer) {
+                                    map.removeLayer(pinLayer);
+                                }
+
+                                // ピンを立てる
+                                const pin = new ol.Feature({
+                                    geometry: new ol.geom.Point(ol.proj.fromLonLat([139.41793, 35.89105])),
+                                });
+                                pin.setStyle(new ol.style.Style({
+                                    image: new ol.style.Icon({
+                                        src: 'https://cdn.mapmarker.io/api/v1/pin?text=P&size=50&hoffset=1',
+                                        anchor: [0.5, 1],
+                                    }),
+                                    text: new ol.style.Text({
+                                        text: '高校棟',
+                                        font: 'bold 20px Calibri,sans-serif', // 文字を大きくする
+                                        offsetY: -60,
+                                        fill: new ol.style.Fill({
+                                            color: '#000',
+                                        }),
+                                        stroke: new ol.style.Stroke({
+                                            color: '#fff',
+                                            width: 2,
+                                        }),
+                                    }),
+                                }));
+                                pinLayer = new ol.layer.Vector({
+                                    source: new ol.source.Vector({
+                                        features: [pin],
+                                    }),
+                                });
+                                map.addLayer(pinLayer);
+
                                 break;
                             case '高校三年生棟':
                                 eventList.innerHTML = `
@@ -278,6 +319,47 @@ const map = new ol.Map({
                                         <li><img src="img/halloween-4585684_1280.jpg" alt="Event 3" width="100" /><span>企画C</span></li>
                                         <li><img src="img/halloween-4585684_1280.jpg" alt="Event 4" width="100" /><span>企画D</span></li>
                                     </ul>`;
+
+                                // 画面の中心を移動
+                                map.getView().animate({
+                                    center: ol.proj.fromLonLat([139.41784, 35.89122]),
+                                    duration: 1000 // アニメーションの時間を1秒に設定
+                                });
+
+                                // 既存のピンを削除
+                                if (pinLayer) {
+                                    map.removeLayer(pinLayer);
+                                }
+
+                                // ピンを立てる
+                                const pin2 = new ol.Feature({
+                                    geometry: new ol.geom.Point(ol.proj.fromLonLat([139.41864, 35.89102])),
+                                });
+                                pin2.setStyle(new ol.style.Style({
+                                    image: new ol.style.Icon({
+                                        src: 'https://cdn.mapmarker.io/api/v1/pin?text=P&size=50&hoffset=1',
+                                        anchor: [0.5, 1],
+                                    }),
+                                    text: new ol.style.Text({
+                                        text: '高校三年生棟',
+                                        font: 'bold 20px Calibri,sans-serif', // 文字を大きくする
+                                        offsetY: -60,
+                                        fill: new ol.style.Fill({
+                                            color: '#000',
+                                        }),
+                                        stroke: new ol.style.Stroke({
+                                            color: '#fff',
+                                            width: 2,
+                                        }),
+                                    }),
+                                }));
+                                pinLayer = new ol.layer.Vector({
+                                    source: new ol.source.Vector({
+                                        features: [pin2],
+                                    }),
+                                });
+                                map.addLayer(pinLayer);
+
                                 break;
                             case '図書館':
                                 eventList.innerHTML = `
@@ -286,6 +368,47 @@ const map = new ol.Map({
                                         <li><img src="img/halloween-4585684_1280.jpg" alt="Event 5" width="100" /><span>企画E</span></li>
                                         <li><img src="img/halloween-4585684_1280.jpg" alt="Event 6" width="100" /><span>企画F</span></li>
                                     </ul>`;
+
+                                // 画面の中心を移動
+                                map.getView().animate({
+                                    center: ol.proj.fromLonLat([139.41918, 35.89163]),
+                                    duration: 1000 // アニメーションの時間を1秒に設定
+                                });
+
+                                // 既存のピンを削除
+                                if (pinLayer) {
+                                    map.removeLayer(pinLayer);
+                                }
+
+                                // ピンを立てる
+                                const pin3 = new ol.Feature({
+                                    geometry: new ol.geom.Point(ol.proj.fromLonLat([139.41918, 35.89163])),
+                                });
+                                pin3.setStyle(new ol.style.Style({
+                                    image: new ol.style.Icon({
+                                        src: 'https://cdn.mapmarker.io/api/v1/pin?text=P&size=50&hoffset=1',
+                                        anchor: [0.5, 1],
+                                    }),
+                                    text: new ol.style.Text({
+                                        text: '図書館',
+                                        font: 'bold 20px Calibri,sans-serif', // 文字を大きくする
+                                        offsetY: -60,
+                                        fill: new ol.style.Fill({
+                                            color: '#000',
+                                        }),
+                                        stroke: new ol.style.Stroke({
+                                            color: '#fff',
+                                            width: 2,
+                                        }),
+                                    }),
+                                }));
+                                pinLayer = new ol.layer.Vector({
+                                    source: new ol.source.Vector({
+                                        features: [pin3],
+                                    }),
+                                });
+                                map.addLayer(pinLayer);
+
                                 break;
                             default:
                                 eventList.innerHTML = `<p>企画情報がありません。</p>`;
@@ -295,6 +418,7 @@ const map = new ol.Map({
                     }
                 }
             });
+
 
             // // ホームボタンのクリック時の処理
             // homeButton.addEventListener('click', function () {
@@ -347,24 +471,32 @@ eventList.addEventListener('click', function (event) {
                 facilityDetails.innerHTML = `
                     <h3>企画Cの詳細</h3>
                     <p>体育館の企画Cの詳細情報です。体を動かす楽しい企画です！</p>
+                                        <button id="backToListButton">高校棟の企画一覧に戻る</button>
+
                 `;
                 break;
             case '企画D':
                 facilityDetails.innerHTML = `
                     <h3>企画Dの詳細</h3>
                     <p>体育館の企画Dの詳細です。全力で楽しめるイベントです！</p>
+                                        <button id="backToListButton">高校棟の企画一覧に戻る</button>
+
                 `;
                 break;
             case '企画E':
                 facilityDetails.innerHTML = `
                     <h3>企画Eの詳細</h3>
                     <p>図書館の企画Eの詳細です。知識を深めることができます！</p>
+                                        <button id="backToListButton">高校棟の企画一覧に戻る</button>
+
                 `;
                 break;
             case '企画F':
                 facilityDetails.innerHTML = `
                     <h3>企画Fの詳細</h3>
                     <p>図書館の企画Fの詳細です。楽しい読書体験が待っています！</p>
+                                        <button id="backToListButton">高校棟の企画一覧に戻る</button>
+
                 `;
                 break;
             default:
@@ -406,16 +538,34 @@ document.addEventListener('click', function (event) {
                 eventList.innerHTML = `
                     <h3>体育館の企画一覧</h3>
                     <ul>
-                        <li><img src="img/halloween-4585684_1280.jpg" alt="Event 3" width="100" /><span>企画C</span></li>
-                        <li><img src="img/halloween-4585684_1280.jpg" alt="Event 4" width="100" /><span>企画D</span></li>
+                        <li>
+                            <div style="display: flex; align-items: center; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); padding: 10px; border-radius: 5px; background-color: #fff; margin-bottom: 10px;">
+                                <img src="img/halloween-4585684_1280.jpg" alt="Event 3" width="100" style="margin-right: 10px; border-radius: 5px;"/>
+                                <span>企画C</span>
+                            </div>
+                            
+                            <div style="display: flex; align-items: center; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); padding: 10px; border-radius: 5px; background-color: #fff; margin-bottom: 10px;">
+                                <img src="img/halloween-4585684_1280.jpg" alt="Event 4" width="100" style="margin-right: 10px; border-radius: 5px;"/>
+                                <span>企画D</span>
+                            </div>
+                        </li>
                     </ul>`;
                 break;
             case '図書館':
                 eventList.innerHTML = `
                     <h3>図書館の企画一覧</h3>
                     <ul>
-                        <li><img src="img/halloween-4585684_1280.jpg" alt="Event 5" width="100" /><span>企画E</span></li>
-                        <li><img src="img/halloween-4585684_1280.jpg" alt="Event 6" width="100" /><span>企画F</span></li>
+                        <li>
+                            <div style="display: flex; align-items: center; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); padding: 10px; border-radius: 5px; background-color: #fff; margin-bottom: 10px;">
+                                <img src="img/halloween-4585684_1280.jpg" alt="Event 5" width="100" style="margin-right: 10px; border-radius: 5px;"/>
+                                <span>企画E</span>
+                            </div>
+                            
+                            <div style="display: flex; align-items: center; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); padding: 10px; border-radius: 5px; background-color: #fff; margin-bottom: 10px;">
+                                <img src="img/halloween-4585684_1280.jpg" alt="Event 6" width="100" style="margin-right: 10px; border-radius: 5px;"/>
+                                <span>企画F</span>
+                            </div>
+                        </li>
                     </ul>`;
                 break;
             default:
