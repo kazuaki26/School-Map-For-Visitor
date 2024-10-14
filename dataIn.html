@@ -5,11 +5,56 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>待ち時間入力</title>
     <script type="module" src="dataIn.js"></script>
-
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f9;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            height: 100vh;
+        }
+        h1 {
+            color: #333;
+        }
+        form {
+            background: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            max-width: 400px;
+            width: 100%;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+        }
+        input, select, button {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 15px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+        button {
+            background-color: #007BFF;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+    </style>
 </head>
 <body>
-    <h1>待ち時間入力</h1>
+ 
     <form id="waitingTimeForm">
+        <h1>待ち時間入力</h1>
+
         <label for="eventName">企画名:</label>
         <select id="eventName">
             <option value="企画A">企画A</option>
@@ -17,16 +62,11 @@
             <option value="企画C">企画C</option>
             <!-- 他の企画名も追加可能 -->
         </select>
-        <br>
         <label for="hours">時間 (1~10):</label>
         <input type="number" id="hours" min="1" max="10">
-        <br>
         <label for="minutes">分 (5分単位):</label>
         <input type="number" id="minutes" step="5" min="0" max="55">
-        <br>
         <button type="submit">送信</button>
     </form>
-
-   
 </body>
 </html>

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>フロアマップ</title>
+    <style>
+        body {
+            text-align: center;
+            font-family: Arial, sans-serif;
+        }
+        .image-container {
+            overflow-x: scroll; /* スクロール可能に */
+            white-space: nowrap;
+            padding: 0 10%; /* 左右に空白を追加 */
+        }
+        img {
+            min-width: calc(100% - 20px); /* 横幅を画面に合わせるが、左右の空白を考慮 */
+            height: auto;
+        }
+        .back-button {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: #f0f0f0;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .back-button::before {
+            content: '←';
+            font-size: 24px;
+        }
+    </style>
+</head>
+<body>
+    <h1>高校等のフロアマップ</h1>
+    <div class="image-container">
+        <img src="img/25140795_450_0.jpg" alt="フロアマップ">
+    </div>
+    <button class="back-button" onclick="window.history.back();"></button>
+</body>
+</html>

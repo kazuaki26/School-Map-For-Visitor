@@ -79,7 +79,9 @@ map.addLayer(triangleLayer);
 // GeoJSONデータを取得するためのソースを作成
 const geojsonSource = new ol.source.Vector({
     url: 'https://api.maptiler.com/data/41c924b5-19bc-474e-8720-fab7fb7b51aa/features.json?key=yQkawE5XFo6tPXoFgf1w',
-    format: new ol.format.GeoJSON()
+    format: new ol.format.GeoJSON(),
+    strategy: ol.loadingstrategy.all // 全てのフィーチャーを読み込む
+
 });
 
 // 取得したデータを表示するためのレイヤーを作成
@@ -91,7 +93,10 @@ const geojsonLayer = new ol.layer.Vector({
             width: 4 // 線の幅
         })
     })
-});
+        });
+
+
+
 
 // 地図にレイヤーを追加
 map.addLayer(geojsonLayer);
@@ -102,22 +107,6 @@ map.getView().on('change:resolution', function() {
     triangleLayer.setVisible(zoom > 19); // ズームレベル15以下で非表示
 });
 
-// const map = new ol.Map({
-//     layers: [
-//         new ol.layer.Tile({
-//             source: new ol.source.XYZ({
-//                 // MapTilerのタイルURL
-//                 url: 'https://api.maptiler.com/maps/dataviz/{z}/{x}/{y}.png?key=yQkawE5XFo6tPXoFgf1w',
-//             }),
-//         }),
-//     ],
-//     target: 'map',
-//     view: new ol.View({
-//         center: ol.proj.fromLonLat([139.417877, 35.890846]), // 中心座標
-//         zoom: 18.5,
-//         rotation: 4.40708, // 地図を東向きに固定 (ラジアンで設定)
-//     }),
-// });
 
 // Add a vector layer to show user's location
 const userLocationLayer = new ol.layer.Vector({
@@ -166,8 +155,10 @@ if (navigator.geolocation) {
 
             const school = new ol.layer.Vector({
                 source: new ol.source.Vector({
-                    url: 'https://api.maptiler.com/data/725d787a-7b06-4de0-802b-c011f885fe68/features.json?key=yQkawE5XFo6tPXoFgf1w',
+                    url: 'https://api.maptiler.com/data/daffcf01-5e1d-4b8c-a8b0-061c4c566db4/features.json?key=yQkawE5XFo6tPXoFgf1w',
                     format: new ol.format.GeoJSON(),
+                    strategy: ol.loadingstrategy.all // 全てのフィーチャーを読み込む
+
                 }),
                 style: function (feature) {
                     return new ol.style.Style({
@@ -201,6 +192,8 @@ if (navigator.geolocation) {
                 source: new ol.source.Vector({
                     url: 'https://api.maptiler.com/data/009dbd55-d792-4cb3-b15d-b07984dd31b2/features.json?key=yQkawE5XFo6tPXoFgf1w',
                     format: new ol.format.GeoJSON(),
+                    strategy: ol.loadingstrategy.all // 全てのフィーチャーを読み込む
+
                 }),
                 style: function (feature) {
                     return new ol.style.Style({
@@ -252,8 +245,9 @@ if (navigator.geolocation) {
             //             return 'エラーが発生しました';
             //         });
             // }
-
             // 施設ポリゴンをクリックした時の処理
+           
+            // ポリゴンを押した時にホームの内容が表示されないようにする
             map.on('singleclick', function (evt) {
                 const feature = map.forEachFeatureAtPixel(evt.pixel, function (feature, layer) {
                     if (layer === school || layer === High3) {
@@ -266,6 +260,10 @@ if (navigator.geolocation) {
                     if (facility) {
                         facilityName.textContent = facility;
 
+                        // // 施設の詳細を一度クリア
+                        // facilityDetails.innerHTML = '';
+                        // eventList.innerHTML = '';
+
                         // 各施設の企画名と画像リストを表示
                         renderEventListForFacility(facility);
 
@@ -276,6 +274,10 @@ if (navigator.geolocation) {
                     }
                 }
             });
+
+            // スクロール可能にするためのスタイルを追加
+            bottomSheet.style.overflowY = 'auto';
+            bottomSheet.style.maxHeight = '80vh'; // 最大高さを設定
 
             // ブラウザのバックボタンで戻った時の処理
             window.addEventListener('popstate', function (event) {
@@ -298,19 +300,21 @@ if (navigator.geolocation) {
                 switch (facility) {
                     case '高校棟':
                         eventList.innerHTML = `
-                            <h3>高校棟の企画一覧</h3>
-                            <ul id="eventListHighSchool"></ul>`;  // 後で使用するためにIDを設定
+                            <h3 style="font-size: 1.8em; color: #2c3e50; margin-bottom: 15px; border-left: 5px solid #2980b9; padding-left: 10px;">高校棟の企画一覧</h3>
+                            <ul id="eventListHighSchool" style="list-style: none; padding: 0; margin: 0;"></ul>
+                            <button id="showFloorMapButton" style="padding: 10px 20px; background-color: #007bff; color: #fff; border: none; border-radius: 5px; cursor: pointer; margin-top: 15px;">高校棟のフロアマップを表示</button>
+                        `;  // 後で使用するためにIDを設定
 
                         // 企画Aの待ち時間を取得して表示
                         getWaitingTime('企画A').then(waitingTime => {
                             document.getElementById('eventListHighSchool').innerHTML += `
                                 <li>
-                                    <div style="display: flex; flex-direction: column; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); padding: 10px; border-radius: 5px; background-color: #fff; margin-bottom: 10px;">
+                                    <div style="display: flex; flex-direction: column; box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2); padding: 10px; border-radius: 5px; background-color: #fff; margin-bottom: 10px;">
                                         <div style="display: flex; align-items: center;">
                                             <img src="img/halloween-4585684_1280.jpg" alt="Event 1" width="100" style="margin-right: 10px; border-radius: 5px;"/>
-                                            <span>企画A</span>
+                                            <span style="font-size: 1.2em; font-weight: bold;">企画A</span>
                                         </div>
-                                        <span>待ち時間: ${waitingTime}</span>
+                                        <span style="font-size: 1.1em; color: #333;">待ち時間: ${waitingTime}</span>
                                     </div>
                                 </li>`;
                         });
@@ -319,73 +323,166 @@ if (navigator.geolocation) {
                         getWaitingTime('企画B').then(waitingTime => {
                             document.getElementById('eventListHighSchool').innerHTML += `
                                 <li>
-                                    <div style="display: flex; flex-direction: column; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); padding: 10px; border-radius: 5px; background-color: #fff; margin-bottom: 10px;">
+                                    <div style="display: flex; flex-direction: column; box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2); padding: 10px; border-radius: 5px; background-color: #fff; margin-bottom: 10px;">
                                         <div style="display: flex; align-items: center;">
                                             <img src="img/halloween-4585684_1280.jpg" alt="Event 2" width="100" style="margin-right: 10px; border-radius: 5px;"/>
-                                            <span>企画B</span>
+                                            <span style="font-size: 1.2em; font-weight: bold;">企画B</span>
                                         </div>
-                                        <span>待ち時間: ${waitingTime}</span>
+                                        <span style="font-size: 1.1em; color: #333;">待ち時間: ${waitingTime}</span>
                                     </div>
                                 </li>`;
                         });
 
-                        // 画面の中心を移動
-                        map.getView().animate({
-                            center: ol.proj.fromLonLat([139.41713, 35.89102]),
-                            duration: 1000 // アニメーションの時間を1秒に設定
+                         // 画面の中心を移動
+                         map.getView().animate({
+                            center: ol.proj.fromLonLat([139.41784, 35.89122]),
+                            duration: 500 // アニメーションの時間を1秒に設定
                         });
 
-                        // 既存のピンを削除
-                        if (pinLayer) {
-                            map.removeLayer(pinLayer);
-                        }
 
-                        // ピンを立てる
-                        const pin = new ol.Feature({
-                            geometry: new ol.geom.Point(ol.proj.fromLonLat([139.41793, 35.89105])),
+                     
+ // 既存のピンを削除
+ if (pinLayer) {
+    map.removeLayer(pinLayer);
+}
+
+// ピンを立てる
+const pin = new ol.Feature({
+    geometry: new ol.geom.Point(ol.proj.fromLonLat([139.41793, 35.89105])),
+});
+pin.setStyle(new ol.style.Style({
+    image: new ol.style.Icon({
+        src: 'img/mapicon_pin_red1.png',
+        anchor: [0.5, 1],
+        scale: 0.1, // ピンのサイズを調整
+    }),
+    text: new ol.style.Text({
+        text: '高校棟',
+        font: 'bold 20px Calibri,sans-serif', // 文字を大きくする
+        offsetY: -60,
+        fill: new ol.style.Fill({
+            color: '#000',
+        }),
+        stroke: new ol.style.Stroke({
+            color: '#fff',
+            width: 4,
+        }),
+    }),
+}));
+pinLayer = new ol.layer.Vector({
+    source: new ol.source.Vector({
+        features: [pin],
+    }),
+});
+map.addLayer(pinLayer);
+
+                    // フロアマップ表示ボタンのクリックイベントを設定
+                    document.getElementById('showFloorMapButton').addEventListener('click', function(event) {
+                        event.stopPropagation(); // イベントのバブリングを停止
+
+                        // モーダル要素を作成
+                        const modal = document.createElement('div');
+                        modal.style.position = 'fixed';
+                        modal.style.top = '0';
+                        modal.style.left = '0';
+                        modal.style.width = '100%';
+                        modal.style.height = '100%';
+                        modal.style.backgroundColor = 'rgba(255, 255, 255, 1)';
+                        modal.style.zIndex = '1000';
+                        modal.style.display = 'flex';
+                        modal.style.flexDirection = 'column';
+                        modal.style.alignItems = 'center';
+                        modal.style.justifyContent = 'flex-start'; // 上部に配置
+                        modal.style.overflowY = 'auto'; // スクロール可能にする
+                        modal.style.paddingTop = '60px'; // バックボタンのスペースを確保
+
+                        // タイトルを作成
+                        const title = document.createElement('h1');
+                        title.textContent = '高校棟フロアマップ';
+                        title.style.position = 'fixed';
+                        title.style.top = '20px';
+                        title.style.left = '50%';
+                        title.style.transform = 'translateX(-50%)';
+                        title.style.zIndex = '1001'; // モーダルの上に表示
+                        title.style.fontSize = '24px';
+                        title.style.color = '#333';
+
+                        // バックボタンを作成
+                        const backButton = document.createElement('button');
+                        backButton.className = 'back-button';
+
+                        // スタイルを追加
+                        const style = document.createElement('style');
+                        style.textContent = `
+                            .back-button {
+                                position: fixed; // 常に画面の左上部に表示
+                                top: 20px;
+                                left: 20px;
+                                width: 40px;
+                                height: 40px;
+                                border-radius: 50%;
+                                background-color: #f0f0f0;
+                                border: none;
+                                cursor: pointer;
+                                display: flex;
+                                align-items: center;
+                                justify-content: center;
+                                z-index: 1001; // モーダルの上に表示
+                            }
+                            .back-button::before {
+                                content: '←';
+                                font-size: 24px;
+                            }
+                        `;
+                        document.head.appendChild(style);
+
+                        // バックボタンのクリックイベントを設定
+                        backButton.addEventListener('click', function() {
+                            document.body.removeChild(modal);
                         });
-                        pin.setStyle(new ol.style.Style({
-                            image: new ol.style.Icon({
-                                src: 'img/mapicon_pin_red1.png',
-                                anchor: [0.5, 1],
-                                scale: 0.1, // ピンのサイズを調整
-                            }),
-                            text: new ol.style.Text({
-                                text: '高校棟',
-                                font: 'bold 20px Calibri,sans-serif', // 文字を大きくする
-                                offsetY: -60,
-                                fill: new ol.style.Fill({
-                                    color: '#000',
-                                }),
-                                stroke: new ol.style.Stroke({
-                                    color: '#fff',
-                                    width: 4,
-                                }),
-                            }),
-                        }));
-                        pinLayer = new ol.layer.Vector({
-                            source: new ol.source.Vector({
-                                features: [pin],
-                            }),
-                        });
-                        map.addLayer(pinLayer);
+
+                        // 画像を作成
+                        const image = document.createElement('img');
+                        image.src = 'img/25140795_450_0.jpg'; // フロアマップの画像URLを指定
+                        image.style.width = 'calc(100% - 20px)'; // 画面の横幅に合わせて拡大し、左右に10pxのスペースを確保
+                        image.style.height = 'auto'; // アスペクト比を維持
+                        image.style.borderRadius = '10px';
+                        image.style.padding = '10% 10%'; // 左右に10pxのパディングを追加
+
+                        // モーダルにバックボタンと画像を追加
+                        modal.appendChild(backButton);
+                        modal.appendChild(title);
+                        modal.appendChild(image);
+
+                        // モーダルを画面に追加
+                        document.body.appendChild(modal);
+
+                        // 初期状態で画像の一番上を表示
+                        modal.scrollTop = 0;
+                    });
+
+
+
+                       
 
                         break;
                     case '高校三年生棟':
                         eventList.innerHTML = `
-                            <h3>高校三年生棟の企画一覧</h3>
-                            <ul id="eventListHighSchool"></ul>`;  // 後で使用するためにIDを設定
+                            <h3 style="font-size: 1.8em; color: #2c3e50; margin-bottom: 15px; border-left: 5px solid #2980b9; padding-left: 10px;">高校三年生棟の企画一覧</h3>
+                            <ul id="eventListHighSchool" style="list-style: none; padding: 0; margin: 0;"></ul>
+                            <button id="showFloorMapButton2" style="padding: 10px 20px; background-color: #007bff; color: #fff; border: none; border-radius: 5px; cursor: pointer; margin-top: 15px;">高校三年生棟のフロアマップを表示</button>
+                        `;  // 後で使用するためにIDを設定
 
                         // 企画Cの待ち時間を取得して表示
                         getWaitingTime('企画C').then(waitingTime => {
                             document.getElementById('eventListHighSchool').innerHTML += `
                                 <li>
-                                    <div style="display: flex; flex-direction: column; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); padding: 10px; border-radius: 5px; background-color: #fff; margin-bottom: 10px;">
+                                    <div style="display: flex; flex-direction: column; box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2); padding: 10px; border-radius: 5px; background-color: #fff; margin-bottom: 10px;">
                                         <div style="display: flex; align-items: center;">
                                             <img src="img/halloween-4585684_1280.jpg" alt="Event 1" width="100" style="margin-right: 10px; border-radius: 5px;"/>
-                                            <span>企画C</span>
+                                            <span style="font-size: 1.2em; font-weight: bold;">企画C</span>
                                         </div>
-                                        <span>待ち時間: ${waitingTime}</span>
+                                        <span style="font-size: 1.1em; color: #333;">待ち時間: ${waitingTime}</span>
                                     </div>
                                 </li>`;
                         });
@@ -394,12 +491,12 @@ if (navigator.geolocation) {
                         getWaitingTime('企画D').then(waitingTime => {
                             document.getElementById('eventListHighSchool').innerHTML += `
                                 <li>
-                                    <div style="display: flex; flex-direction: column; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); padding: 10px; border-radius: 5px; background-color: #fff; margin-bottom: 10px;">
+                                    <div style="display: flex; flex-direction: column; box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2); padding: 10px; border-radius: 5px; background-color: #fff; margin-bottom: 10px;">
                                         <div style="display: flex; align-items: center;">
                                             <img src="img/halloween-4585684_1280.jpg" alt="Event 2" width="100" style="margin-right: 10px; border-radius: 5px;"/>
-                                            <span>企画D</span>
+                                            <span style="font-size: 1.2em; font-weight: bold;">企画D</span>
                                         </div>
-                                        <span>待ち時間: ${waitingTime}</span>
+                                        <span style="font-size: 1.1em; color: #333;">待ち時間: ${waitingTime}</span>
                                     </div>
                                 </li>`;
                         });
@@ -410,8 +507,9 @@ if (navigator.geolocation) {
                             duration: 500 // アニメーションの時間を1秒に設定
                         });
 
-                        // 既存のピンを削除
-                        if (pinLayer) {
+
+                         // 既存のピンを削除
+                         if (pinLayer) {
                             map.removeLayer(pinLayer);
                         }
 
@@ -445,14 +543,131 @@ if (navigator.geolocation) {
                         });
                         map.addLayer(pinLayer);
 
+
+
+                                             
+                    // フロアマップ表示ボタンのクリックイベントを設定
+                    document.getElementById('showFloorMapButton2').addEventListener('click', function(event) {
+                        event.stopPropagation(); // イベントのバブリングを停止
+
+                        // モーダル要素を作成
+                        const modal = document.createElement('div');
+                        modal.style.position = 'fixed';
+                        modal.style.top = '0';
+                        modal.style.left = '0';
+                        modal.style.width = '100%';
+                        modal.style.height = '100%';
+                        modal.style.backgroundColor = 'rgba(255, 255, 255, 1)';
+                        modal.style.zIndex = '1000';
+                        modal.style.display = 'flex';
+                        modal.style.flexDirection = 'column';
+                        modal.style.alignItems = 'center';
+                        modal.style.justifyContent = 'flex-start'; // 上部に配置
+                        modal.style.overflowY = 'auto'; // スクロール可能にする
+                        modal.style.paddingTop = '60px'; // バックボタンのスペースを確保
+
+                        // タイトルを作成
+                        const title = document.createElement('h1');
+                        title.textContent = '高校三年生棟フロアマップ';
+                        title.style.position = 'fixed';
+                        title.style.top = '20px';
+                        title.style.left = '50%';
+                        title.style.transform = 'translateX(-50%)';
+                        title.style.zIndex = '1001'; // モーダルの上に表示
+                        title.style.fontSize = '24px';
+                        title.style.color = '#333';
+
+                        // バックボタンを作成
+                        const backButton = document.createElement('button');
+                        backButton.className = 'back-button';
+
+                        // スタイルを追加
+                        const style = document.createElement('style');
+                        style.textContent = `
+                            .back-button {
+                                position: fixed; // 常に画面の左上部に表示
+                                top: 20px;
+                                left: 20px;
+                                width: 40px;
+                                height: 40px;
+                                border-radius: 50%;
+                                background-color: #f0f0f0;
+                                border: none;
+                                cursor: pointer;
+                                display: flex;
+                                align-items: center;
+                                justify-content: center;
+                                z-index: 1001; // モーダルの上に表示
+                            }
+                            .back-button::before {
+                                content: '←';
+                                font-size: 24px;
+                            }
+                        `;
+                        document.head.appendChild(style);
+
+                        // バックボタンのクリックイベントを設定
+                        backButton.addEventListener('click', function() {
+                            document.body.removeChild(modal);
+                        });
+
+                        // 画像を作成
+                        const image2 = document.createElement('img');
+                        image2.src = 'img/25140795_450_0.jpg'; // フロアマップの画像URLを指定
+                        image2.style.width = 'calc(100% - 20px)'; // 画面の横幅に合わせて拡大し、左右に10pxのスペースを確保
+                        image2.style.height = 'auto'; // アスペクト比を維持
+                        image2.style.borderRadius = '10px';
+                        image2.style.padding = '10% 10%'; // 左右に10pxのパディングを追加
+
+                        // モーダルにバックボタンと画像を追加
+                        modal.appendChild(backButton);
+                        modal.appendChild(title);
+                        modal.appendChild(image2);
+
+                        // モーダルを画面に追加
+                        document.body.appendChild(modal);
+
+                        // 初期状態で画像の一番上を表示
+                        modal.scrollTop = 0;
+                    });
+
+
+                       
                         break;
-                    case '図書館':
+                    case '中学棟':
                         eventList.innerHTML = `
-                            <h3>図書館の企画一覧</h3>
-                            <ul>
-                                <li><img src="img/halloween-4585684_1280.jpg" alt="Event 5" width="100" /><span>企画E</span></li>
-                                <li><img src="img/halloween-4585684_1280.jpg" alt="Event 6" width="100" /><span>企画F</span></li>
-                            </ul>`;
+                            <h3 style="font-size: 1.8em; color: #2c3e50; margin-bottom: 15px; border-left: 5px solid #2980b9; padding-left: 10px;">中学棟の企画一覧</h3>
+                            <ul id="eventListMiddleSchool" style="list-style: none; padding: 0; margin: 0;"></ul>
+                            <button id="showFloorMapButton3" style="padding: 10px 20px; background-color: #007bff; color: #fff; border: none; border-radius: 5px; cursor: pointer; margin-top: 15px;">中学棟のフロアマップを表示</button>
+                        `;  // 後で使用するためにIDを設定
+
+                        // 企画Eの待ち時間を取得して表示
+                        getWaitingTime('企画E').then(waitingTime => {
+                            document.getElementById('eventListMiddleSchool').innerHTML += `
+                                <li>
+                                    <div style="display: flex; flex-direction: column; box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2); padding: 10px; border-radius: 5px; background-color: #fff; margin-bottom: 10px;">
+                                        <div style="display: flex; align-items: center;">
+                                            <img src="img/halloween-4585684_1280.jpg" alt="Event 5" width="100" style="margin-right: 10px; border-radius: 5px;"/>
+                                            <span style="font-size: 1.2em; font-weight: bold;">企画E</span>
+                                        </div>
+                                        <span style="font-size: 1.1em; color: #333;">待ち時間: ${waitingTime}</span>
+                                    </div>
+                                </li>`;
+                        });
+
+                        // 企画Fの待ち時間を取得して表示
+                        getWaitingTime('企画F').then(waitingTime => {
+                            document.getElementById('eventListMiddleSchool').innerHTML += `
+                                <li>
+                                    <div style="display: flex; flex-direction: column; box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2); padding: 10px; border-radius: 5px; background-color: #fff; margin-bottom: 10px;">
+                                        <div style="display: flex; align-items: center;">
+                                            <img src="img/halloween-4585684_1280.jpg" alt="Event 6" width="100" style="margin-right: 10px; border-radius: 5px;"/>
+                                            <span style="font-size: 1.2em; font-weight: bold;">企画F</span>
+                                        </div>
+                                        <span style="font-size: 1.1em; color: #333;">待ち時間: ${waitingTime}</span>
+                                    </div>
+                                </li>`;
+                        });
 
                         // 画面の中心を移動
                         map.getView().animate({
@@ -464,9 +679,8 @@ if (navigator.geolocation) {
                         if (pinLayer) {
                             map.removeLayer(pinLayer);
                         }
-
-                        // ピンを立てる
-                        const pin3 = new ol.Feature({
+                          // ピンを立てる
+                          const pin3 = new ol.Feature({
                             geometry: new ol.geom.Point(ol.proj.fromLonLat([139.41918, 35.89163])),
                         });
                         pin3.setStyle(new ol.style.Style({
@@ -495,6 +709,100 @@ if (navigator.geolocation) {
                         });
                         map.addLayer(pinLayer);
 
+
+
+
+                          // フロアマップ表示ボタンのクリックイベントを設定
+                    document.getElementById('showFloorMapButton3').addEventListener('click', function(event) {
+                        event.stopPropagation(); // イベントのバブリングを停止
+
+                        // モーダル要素を作成
+                        const modal = document.createElement('div');
+                        modal.style.position = 'fixed';
+                        modal.style.top = '0';
+                        modal.style.left = '0';
+                        modal.style.width = '100%';
+                        modal.style.height = '100%';
+                        modal.style.backgroundColor = 'rgba(255, 255, 255, 1)';
+                        modal.style.zIndex = '1000';
+                        modal.style.display = 'flex';
+                        modal.style.flexDirection = 'column';
+                        modal.style.alignItems = 'center';
+                        modal.style.justifyContent = 'center';
+
+                        // バックボタンを作成
+                        const backButton = document.createElement('button');
+                        backButton.className = 'back-button';
+
+                        // スタイルを追加
+                        const style = document.createElement('style');
+                        style.textContent = `
+                            .back-button {
+                                position: absolute;
+                                top: 20px;
+                                left: 20px;
+                                width: 40px;
+                                height: 40px;
+                                border-radius: 50%;
+                                background-color: #f0f0f0;
+                                border: none;
+                                cursor: pointer;
+                                display: flex;
+                                align-items: center;
+                                justify-content: center;
+                            }
+                            .back-button::before {
+                                content: '←';
+                                font-size: 24px;
+                            }
+                        `;
+                        document.head.appendChild(style);
+
+                        // バックボタンのクリックイベントを設定
+                        backButton.addEventListener('click', function() {
+                            document.body.removeChild(modal);
+                        });
+
+                        // 画像を作成
+                        const image3 = document.createElement('img');
+                        image3.src = 'img/25140795_450_0.jpg'; // フロアマップの画像URLを指定
+                        image3.style.maxWidth = '90%';
+                        image3.style.maxHeight = '90%';
+                        image3.style.borderRadius = '10px';
+
+                        // モーダルにバックボタンと画像を追加
+                        modal.appendChild(backButton);
+                        modal.appendChild(image3);
+
+                        // モーダルを画面に追加
+                        document.body.appendChild(modal);
+                    });
+
+
+                 
+                    // バックボタンのクリックイベントを設定
+                    backButton.addEventListener('click', function() {
+                        modal.style.left = '100%'; // モーダルを右にスライドして非表示にする
+                        setTimeout(() => {
+                            document.body.removeChild(modal);
+                        }, 500); // アニメーションが完了するまで待ってから削除
+                    });
+
+                    // 画像を作成
+                    const image3 = document.createElement('img');
+                    image3.src = 'img/25140795_450_0.jpg'; // フロアマップの画像URLを指定
+                    image3.style.maxWidth = '90%';
+                    image3.style.maxHeight = '90%';
+                    image3.style.borderRadius = '10px';
+
+                    // モーダルにバックボタンと画像を追加                        // 画面の中心を移動
+                        map.getView().animate({
+                            center: ol.proj.fromLonLat([139.41713, 35.89102]),
+                            duration: 1000 // アニメーションの時間を1秒に設定
+                        });
+
+
+
                         break;
                     default:
                         eventList.innerHTML = `<p>企画情報がありません。</p>`;
@@ -502,30 +810,6 @@ if (navigator.geolocation) {
             }
 
 
-            // // ホームボタンのクリック時の処理
-            // homeButton.addEventListener('click', function () {
-            //     facilityName.textContent = 'ホーム';
-            //     facilityDetails.textContent = 'ここにホームの内容が表示されます。';
-            //     eventList.innerHTML = ''; // 企画リストをリセット
-            // });
-
-            // // 企画一覧ボタンのクリック時の処理
-            // eventListButton.addEventListener('click', function () {
-            //     facilityName.textContent = '企画一覧';
-            //     facilityDetails.textContent = '';
-            //     eventList.innerHTML = `
-            //         <h3>全施設の企画一覧</h3>
-            //         <ul>
-            //             <li><img src="event1.jpg" alt="Event 1" width="100" /><span>高校棟の企画A</span></li>
-            //             <li><img src="event2.jpg" alt="Event 2" width="100" /><span>高校棟の企画B</span></li>
-            //             <li><img src="event3.jpg" alt="Event 3" width="100" /><span>体育館の企画C</span></li>
-            //             <li><img src="event4.jpg" alt="Event 4" width="100" /><span>体育館の企画D</span></li>
-            //             <li><img src="event5.jpg" alt="Event 5" width="100" /><span>図書館の企画E</span></li>
-            //             <li><img src="event6.jpg" alt="Event 6" width="100" /><span>図書館の企画F</span></li>
-            //         </ul>`;
-            // });
-
-// 企画リスト内のアイテムがクリックされた時の処理　　ここ
 // Firebaseから待ち時間データを取得して表示
 // DOMの読み込みが完了してから実行する
 document.addEventListener('DOMContentLoaded', function() {
@@ -564,7 +848,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 switch (eventName) {
                     case '企画A':
                         facilityDetails.innerHTML = `
-                            <div style="padding: 20px; background-color: #f9f9f9; border-radius: 10px; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);">
+                            <div style="padding: 20px; padding-bottom: 40px; background-color: #f9f9f9; border-radius: 10px; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);">
                                 <div style="display: flex; align-items: center; margin-bottom: 15px;">
                                     <img src="img/halloween-4585684_1280.jpg" alt="企画A" style="width: 100px; height: 100px; border-radius: 10px; margin-right: 15px;">
                                     <div>
@@ -582,42 +866,92 @@ document.addEventListener('DOMContentLoaded', function() {
                         break;
                     case '企画B':
                         facilityDetails.innerHTML = `
-                            <h3>企画Bの詳細</h3>
-                            <p>これは高校棟の企画Bの詳細です。興味深い内容が盛りだくさんです！</p>
-                            <p><strong>待ち時間:</strong> ${waitingTime}</p>
-                            <button id="backToListButton">高校棟の企画一覧に戻る</button>
+                            <div style="padding: 20px; padding-bottom: 40px; background-color: #f9f9f9; border-radius: 10px; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);">
+                                <div style="display: flex; align-items: center; margin-bottom: 15px;">
+                                    <img src="img/halloween-4585684_1280.jpg" alt="企画B" style="width: 100px; height: 100px; border-radius: 10px; margin-right: 15px;">
+                                    <div>
+                                        <h3 style="color: #333; margin: 0;">企画B</h3>
+                                        <p style="color: #555; margin: 0; "><strong>待ち時間:</strong> ${waitingTime}</p>
+                                    </div>
+                                </div>
+                                <p style="color: #555;">これは高校棟の企画Bの詳細です。興味深い内容が盛りだくさんです！</p>
+                                <p style="color: #26608c; font-weight: bold; font-size: 120%;"><strong>企画開催場所と時間</strong></p>
+                                <p style="color: #555; "><strong>場所:</strong> 高校棟2階</p>
+                                <p style="color: #555; "><strong>時間:</strong> 11:00 AM - 5:00 PM</p>
+                                <button id="backToListButton" style="padding: 10px 20px; background-color: #007bff; color: #fff; border: none; border-radius: 5px; cursor: pointer;">高校棟の企画一覧に戻る</button>
+                            </div>
                         `;
                         break;
                     case '企画C':
                         facilityDetails.innerHTML = `
-                            <h3>企画Cの詳細</h3>
-                            <p>体育館の企画Cの詳細情報です。体を動かす楽しい企画です！</p>
-                            <p><strong>待ち時間:</strong> ${waitingTime}</p>
-                            <button id="backToListButton">高校三年生棟の企画一覧に戻る</button>
+                            <div style="padding: 20px; padding-bottom: 40px; background-color: #f9f9f9; border-radius: 10px; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);">
+                                <div style="display: flex; align-items: center; margin-bottom: 15px;">
+                                    <img src="img/halloween-4585684_1280.jpg" alt="企画C" style="width: 100px; height: 100px; border-radius: 10px; margin-right: 15px;">
+                                    <div>
+                                        <h3 style="color: #333; margin: 0;">企画C</h3>
+                                        <p style="color: #555; margin: 0; "><strong>待ち時間:</strong> ${waitingTime}</p>
+                                    </div>
+                                </div>
+                                <p style="color: #555;">体育館の企画Cの詳細情報です。体を動かす楽しい企画です！</p>
+                                <p style="color: #26608c; font-weight: bold; font-size: 120%;"><strong>企画開催場所と時間</strong></p>
+                                <p style="color: #555; "><strong>場所:</strong> 体育館</p>
+                                <p style="color: #555; "><strong>時間:</strong> 9:00 AM - 3:00 PM</p>
+                                <button id="backToListButton" style="padding: 10px 20px; background-color: #007bff; color: #fff; border: none; border-radius: 5px; cursor: pointer;">高校三年生棟の企画一覧に戻る</button>
+                            </div>
                         `;
                         break;
                     case '企画D':
                         facilityDetails.innerHTML = `
-                            <h3>企画Dの詳細</h3>
-                            <p>体育館の企画Dの詳細です。全力で楽しめるイベントです！</p>
-                            <p><strong>待ち時間:</strong> ${waitingTime}</p>
-                            <button id="backToListButton">高校三年生棟の企画一覧に戻る</button>
+                            <div style="padding: 20px; padding-bottom: 40px; background-color: #f9f9f9; border-radius: 10px; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);">
+                                <div style="display: flex; align-items: center; margin-bottom: 15px;">
+                                    <img src="img/halloween-4585684_1280.jpg" alt="企画D" style="width: 100px; height: 100px; border-radius: 10px; margin-right: 15px;">
+                                    <div>
+                                        <h3 style="color: #333; margin: 0;">企画D</h3>
+                                        <p style="color: #555; margin: 0; "><strong>待ち時間:</strong> ${waitingTime}</p>
+                                    </div>
+                                </div>
+                                <p style="color: #555;">体育館の企画Dの詳細です。全力で楽しめるイベントです！</p>
+                                <p style="color: #26608c; font-weight: bold; font-size: 120%;"><strong>企画開催場所と時間</strong></p>
+                                <p style="color: #555; "><strong>場所:</strong> 体育館</p>
+                                <p style="color: #555; "><strong>時間:</strong> 10:00 AM - 4:00 PM</p>
+                                <button id="backToListButton" style="padding: 10px 20px; background-color: #007bff; color: #fff; border: none; border-radius: 5px; cursor: pointer;">高校三年生棟の企画一覧に戻る</button>
+                            </div>
                         `;
                         break;
                     case '企画E':
                         facilityDetails.innerHTML = `
-                            <h3>企画Eの詳細</h3>
-                            <p>図書館の企画Eの詳細です。知識を深めることができます！</p>
-                            <p><strong>待ち時間:</strong> ${waitingTime}</p>
-                            <button id="backToListButton">高校棟の企画一覧に戻る</button>
+                            <div style="padding: 20px; padding-bottom: 40px; background-color: #f9f9f9; border-radius: 10px; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);">
+                                <div style="display: flex; align-items: center; margin-bottom: 15px;">
+                                    <img src="img/halloween-4585684_1280.jpg" alt="企画E" style="width: 100px; height: 100px; border-radius: 10px; margin-right: 15px;">
+                                    <div>
+                                        <h3 style="color: #333; margin: 0;">企画E</h3>
+                                        <p style="color: #555; margin: 0; "><strong>待ち時間:</strong> ${waitingTime}</p>
+                                    </div>
+                                </div>
+                                <p style="color: #555;">図書館の企画Eの詳細です。知識を深めることができます！</p>
+                                <p style="color: #26608c; font-weight: bold; font-size: 120%;"><strong>企画開催場所と時間</strong></p>
+                                <p style="color: #555; "><strong>場所:</strong> 図書館1階</p>
+                                <p style="color: #555; "><strong>時間:</strong> 10:00 AM - 4:00 PM</p>
+                                <button id="backToListButton" style="padding: 10px 20px; background-color: #007bff; color: #fff; border: none; border-radius: 5px; cursor: pointer;">図書館の企画一覧に戻る</button>
+                            </div>
                         `;
                         break;
                     case '企画F':
                         facilityDetails.innerHTML = `
-                            <h3>企画Fの詳細</h3>
-                            <p>図書館の企画Fの詳細です。楽しい読書体験が待っています！</p>
-                            <p><strong>待ち時間:</strong> ${waitingTime}</p>
-                            <button id="backToListButton">高校棟の企画一覧に戻る</button>
+                            <div style="padding: 20px; padding-bottom: 40px; background-color: #f9f9f9; border-radius: 10px; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);">
+                                <div style="display: flex; align-items: center; margin-bottom: 15px;">
+                                    <img src="img/halloween-4585684_1280.jpg" alt="企画F" style="width: 100px; height: 100px; border-radius: 10px; margin-right: 15px;">
+                                    <div>
+                                        <h3 style="color: #333; margin: 0;">企画F</h3>
+                                        <p style="color: #555; margin: 0; "><strong>待ち時間:</strong> ${waitingTime}</p>
+                                    </div>
+                                </div>
+                                <p style="color: #555;">図書館の企画Fの詳細です。楽しい読書体験が待っています！</p>
+                                <p style="color: #26608c; font-weight: bold; font-size: 120%;"><strong>企画開催場所と時間</strong></p>
+                                <p style="color: #555; "><strong>場所:</strong> 図書館2階</p>
+                                <p style="color: #555; "><strong>時間:</strong> 11:00 AM - 5:00 PM</p>
+                                <button id="backToListButton" style="padding: 10px 20px; background-color: #007bff; color: #fff; border: none; border-radius: 5px; cursor: pointer;">図書館の企画一覧に戻る</button>
+                            </div>
                         `;
                         break;
                     default:
@@ -642,7 +976,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 switch (eventName) {
                     case '企画A':
                         facilityDetails.innerHTML = `
-                            <div style="padding: 20px; background-color: #f9f9f9; border-radius: 10px; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);">
+                            <div style="padding: 20px; padding-bottom: 40px; background-color: #f9f9f9; border-radius: 10px; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);">
                                 <div style="display: flex; align-items: center; margin-bottom: 15px;">
                                     <img src="img/halloween-4585684_1280.jpg" alt="企画A" style="width: 100px; height: 100px; border-radius: 10px; margin-right: 15px;">
                                     <div>
@@ -660,42 +994,92 @@ document.addEventListener('DOMContentLoaded', function() {
                         break;
                     case '企画B':
                         facilityDetails.innerHTML = `
-                            <h3>企画Bの詳細</h3>
-                            <p>これは高校棟の企画Bの詳細です。興味深い内容が盛りだくさんです！</p>
-                            <p><strong>待ち時間:</strong> ${waitingTime}</p>
-                            <button id="backToListButton">高校棟の企画一覧に戻る</button>
+                            <div style="padding: 20px; padding-bottom: 40px; background-color: #f9f9f9; border-radius: 10px; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);">
+                                <div style="display: flex; align-items: center; margin-bottom: 15px;">
+                                    <img src="img/halloween-4585684_1280.jpg" alt="企画B" style="width: 100px; height: 100px; border-radius: 10px; margin-right: 15px;">
+                                    <div>
+                                        <h3 style="color: #333; margin: 0;">企画B</h3>
+                                        <p style="color: #555; margin: 0; "><strong>待ち時間:</strong> ${waitingTime}</p>
+                                    </div>
+                                </div>
+                                <p style="color: #555;">これは高校棟の企画Bの詳細です。興味深い内容が盛りだくさんです！</p>
+                                <p style="color: #26608c; font-weight: bold; font-size: 120%;"><strong>企画開催場所と時間</strong></p>
+                                <p style="color: #555; "><strong>場所:</strong> 高校棟2階</p>
+                                <p style="color: #555; "><strong>時間:</strong> 11:00 AM - 5:00 PM</p>
+                                <button id="backToListButton" style="padding: 10px 20px; background-color: #007bff; color: #fff; border: none; border-radius: 5px; cursor: pointer;">高校棟の企画一覧に戻る</button>
+                            </div>
                         `;
                         break;
                     case '企画C':
                         facilityDetails.innerHTML = `
-                            <h3>企画Cの詳細</h3>
-                            <p>体育館の企画Cの詳細情報です。体を動かす楽しい企画です！</p>
-                            <p><strong>待ち時間:</strong> ${waitingTime}</p>
-                            <button id="backToListButton">高校三年生棟の企画一覧に戻る</button>
+                            <div style="padding: 20px; padding-bottom: 40px; background-color: #f9f9f9; border-radius: 10px; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);">
+                                <div style="display: flex; align-items: center; margin-bottom: 15px;">
+                                    <img src="img/halloween-4585684_1280.jpg" alt="企画C" style="width: 100px; height: 100px; border-radius: 10px; margin-right: 15px;">
+                                    <div>
+                                        <h3 style="color: #333; margin: 0;">企画C</h3>
+                                        <p style="color: #555; margin: 0; "><strong>待ち時間:</strong> ${waitingTime}</p>
+                                    </div>
+                                </div>
+                                <p style="color: #555;">体育館の企画Cの詳細情報です。体を動かす楽しい企画です！</p>
+                                <p style="color: #26608c; font-weight: bold; font-size: 120%;"><strong>企画開催場所と時間</strong></p>
+                                <p style="color: #555; "><strong>場所:</strong> 体育館</p>
+                                <p style="color: #555; "><strong>時間:</strong> 9:00 AM - 3:00 PM</p>
+                                <button id="backToListButton" style="padding: 10px 20px; background-color: #007bff; color: #fff; border: none; border-radius: 5px; cursor: pointer;">高校三年生棟の企画一覧に戻る</button>
+                            </div>
                         `;
                         break;
                     case '企画D':
                         facilityDetails.innerHTML = `
-                            <h3>企画Dの詳細</h3>
-                            <p>体育館の企画Dの詳細です。全力で楽しめるイベントです！</p>
-                            <p><strong>待ち時間:</strong> ${waitingTime}</p>
-                            <button id="backToListButton">高校三年生棟の企画一覧に戻る</button>
+                            <div style="padding: 20px; padding-bottom: 40px; background-color: #f9f9f9; border-radius: 10px; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);">
+                                <div style="display: flex; align-items: center; margin-bottom: 15px;">
+                                    <img src="img/halloween-4585684_1280.jpg" alt="企画D" style="width: 100px; height: 100px; border-radius: 10px; margin-right: 15px;">
+                                    <div>
+                                        <h3 style="color: #333; margin: 0;">企画D</h3>
+                                        <p style="color: #555; margin: 0; "><strong>待ち時間:</strong> ${waitingTime}</p>
+                                    </div>
+                                </div>
+                                <p style="color: #555;">体育館の企画Dの詳細です。全力で楽しめるイベントです！</p>
+                                <p style="color: #26608c; font-weight: bold; font-size: 120%;"><strong>企画開催場所と時間</strong></p>
+                                <p style="color: #555; "><strong>場所:</strong> 体育館</p>
+                                <p style="color: #555; "><strong>時間:</strong> 10:00 AM - 4:00 PM</p>
+                                <button id="backToListButton" style="padding: 10px 20px; background-color: #007bff; color: #fff; border: none; border-radius: 5px; cursor: pointer;">高校三年生棟の企画一覧に戻る</button>
+                            </div>
                         `;
                         break;
                     case '企画E':
                         facilityDetails.innerHTML = `
-                            <h3>企画Eの詳細</h3>
-                            <p>図書館の企画Eの詳細です。知識を深めることができます！</p>
-                            <p><strong>待ち時間:</strong> ${waitingTime}</p>
-                            <button id="backToListButton">高校棟の企画一覧に戻る</button>
+                            <div style="padding: 20px; padding-bottom: 40px; background-color: #f9f9f9; border-radius: 10px; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);">
+                                <div style="display: flex; align-items: center; margin-bottom: 15px;">
+                                    <img src="img/halloween-4585684_1280.jpg" alt="企画E" style="width: 100px; height: 100px; border-radius: 10px; margin-right: 15px;">
+                                    <div>
+                                        <h3 style="color: #333; margin: 0;">企画E</h3>
+                                        <p style="color: #555; margin: 0; "><strong>待ち時間:</strong> ${waitingTime}</p>
+                                    </div>
+                                </div>
+                                <p style="color: #555;">図書館の企画Eの詳細です。知識を深めることができます！</p>
+                                <p style="color: #26608c; font-weight: bold; font-size: 120%;"><strong>企画開催場所と時間</strong></p>
+                                <p style="color: #555; "><strong>場所:</strong> 図書館1階</p>
+                                <p style="color: #555; "><strong>時間:</strong> 10:00 AM - 4:00 PM</p>
+                                <button id="backToListButton" style="padding: 10px 20px; background-color: #007bff; color: #fff; border: none; border-radius: 5px; cursor: pointer;">図書館の企画一覧に戻る</button>
+                            </div>
                         `;
                         break;
                     case '企画F':
                         facilityDetails.innerHTML = `
-                            <h3>企画Fの詳細</h3>
-                            <p>図書館の企画Fの詳細です。楽しい読書体験が待っています！</p>
-                            <p><strong>待ち時間:</strong> ${waitingTime}</p>
-                            <button id="backToListButton">高校棟の企画一覧に戻る</button>
+                            <div style="padding: 20px; padding-bottom: 40px; background-color: #f9f9f9; border-radius: 10px; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);">
+                                <div style="display: flex; align-items: center; margin-bottom: 15px;">
+                                    <img src="img/halloween-4585684_1280.jpg" alt="企画F" style="width: 100px; height: 100px; border-radius: 10px; margin-right: 15px;">
+                                    <div>
+                                        <h3 style="color: #333; margin: 0;">企画F</h3>
+                                        <p style="color: #555; margin: 0; "><strong>待ち時間:</strong> ${waitingTime}</p>
+                                    </div>
+                                </div>
+                                <p style="color: #555;">図書館の企画Fの詳細です。楽しい読書体験が待っています！</p>
+                                <p style="color: #26608c; font-weight: bold; font-size: 120%;"><strong>企画開催場所と時間</strong></p>
+                                <p style="color: #555; "><strong>場所:</strong> 図書館2階</p>
+                                <p style="color: #555; "><strong>時間:</strong> 11:00 AM - 5:00 PM</p>
+                                <button id="backToListButton" style="padding: 10px 20px; background-color: #007bff; color: #fff; border: none; border-radius: 5px; cursor: pointer;">図書館の企画一覧に戻る</button>
+                            </div>
                         `;
                         break;
                     default:
@@ -800,24 +1184,195 @@ document.addEventListener('touchend', function () {
 });
 
             // ホームボタンのクリック時の処理
-        homeButton.addEventListener('click', function () {
-            facilityName.textContent = 'ホーム';
-            facilityDetails.textContent = 'ここにホームの内容が表示されます。';
-            eventList.innerHTML = ''; // 企画リストをリセット
-        });
+            homeButton.addEventListener('click', function () {
+                facilityName.style.display = 'none';
+                facilityDetails.style.display = 'none';
+                eventList.innerHTML = `
+   <h3 style="font-size: 1.8rem; color: #ff8c00; text-align: left; border-bottom: 2px solid #ff8c00; padding-bottom: 10px;">使い方や表示内容</h3>
+    <p style="font-size: 1.1rem; line-height: 1.8; color: #363636; text-align: justify;">
+      <strong style="font-size: 1.2rem;">西武学園文理 × 狭山市 ハロウィンイベントへようこそ！</strong>
+      <br><br>
+      一年に一度だけ、学校が魔法に包まれる夜がやってきました！この特別なマップを使って、あなたもハロウィンのワクワクする冒険に出かけましょう。地図上の施設をクリックするだけで、
+      そこで繰り広げられている企画やイベントの詳細をチェックできます。<br>
+      お気に入りのイベントを選んで、さらに詳しい情報をゲットしてみてください！
+      <br><br>
+      さらに、リアルタイムで更新される待ち時間情報を活用すれば、ストレスなくスムーズに楽しめます。
+      赤い三角のマークが、魔法の扉、つまり各施設の入り口を示しています。どこへ行こうか迷うのも楽しいですよね！
+      <br></p>
+<p style="font-size: 1.1rem; line-height: 1.8; color: #363636; text-align: justify;"><strong style="font-size: 1.2rem;">
+      さあ、心躍るハロウィンの冒険へ踏み出しましょう！<br>
+      この夜、あなたを待っているのは何でしょうか？驚きと楽しさに満ちたひとときを、思う存分味わってください。</strong></p>
+<p style="font-size: 0.7rem; line-height: 1.8; color: #757474; text-align: justify;">
+      これは、ウェブ上で閲覧可能なハロウィンイベントマップの案内です。狭山市と西武学園の合同ハロウインイベントのために開発されました。
+    </p>
+`; 
+                bottomSheet.classList.add('expanded'); // ホームボタンを押したときにボトムシートを展開
+            });
+
+            // 最初の画面でホームの内容を表示
+            document.addEventListener('DOMContentLoaded', function() {
+                facilityName.style.display = 'none';
+                facilityDetails.style.display = 'none';
+                eventList.innerHTML = `
+   <h3 style="font-size: 1.8rem; color: #ff8c00; text-align: left; border-bottom: 2px solid #ff8c00; padding-bottom: 10px;">使い方や表示内容</h3>
+    <p style="font-size: 1.1rem; line-height: 1.8; color: #363636; text-align: justify;">
+      <strong style="font-size: 1.2rem;">西武学園文理 × 狭山市 ハロウィンイベントへようこそ！</strong>
+      <br><br>
+      一年に一度だけ、学校が魔法に包まれる夜がやってきました！この特別なマップを使って、あなたもハロウィンのワクワクする冒険に出かけましょう。地図上の施設をクリックするだけで、
+      そこで繰り広げられている企画やイベントの詳細をチェックできます。<br>
+      お気に入りのイベントを選んで、さらに詳しい情報をゲットしてみてください！
+      <br><br>
+      さらに、リアルタイムで更新される待ち時間情報を活用すれば、ストレスなくスムーズに楽しめます。
+      赤い三角のマークが、魔法の扉、つまり各施設の入り口を示しています。どこへ行こうか迷うのも楽しいですよね！
+      <br></p>
+<p style="font-size: 1.1rem; line-height: 1.8; color: #363636; text-align: justify;"><strong style="font-size: 1.2rem;">
+      さあ、心躍るハロウィンの冒険へ踏み出しましょう！<br>
+      この夜、あなたを待っているのは何でしょうか？驚きと楽しさに満ちたひとときを、思う存分味わってください。</strong></p>
+<p style="font-size: 0.7rem; line-height: 1.8; color: #757474; text-align: justify;">
+      これは、ウェブ上で閲覧可能なハロウィンイベントマップの案内です。狭山市と西武学園の合同ハロウインイベントのために開発されました。
+    </p>
+`; 
+                bottomSheet.classList.add('expanded'); // 最初の画面でボトムシートを展開
+            });
+
 
         // 企画一覧ボタンのクリック時の処理
         eventListButton.addEventListener('click', function () {
             facilityName.textContent = '企画一覧';
             facilityDetails.textContent = '';
-            eventList.innerHTML = `
-                <h3>全施設の企画一覧</h3>
-                <ul>
-                    <li>高校棟の企画A</li>
-                    <li>高校棟の企画B</li>
-                    <li>体育館の企画C</li>
-                    <li>体育館の企画D</li>
-                    <li>図書館の企画E</li>
-                    <li>図書館の企画F</li>
-                </ul>`;
+            
+
+                eventList.innerHTML = `
+                <h3 style="font-size: 1.8em; color: #2c3e50; margin-bottom: 15px; border-left: 5px solid #2980b9; padding-left: 10px;">高校棟の企画一覧</h3>
+                <ul id="eventListHighSchoolAll" style="list-style: none; padding: 0; margin: 0;"></ul>
+                <ul id="eventListHighSchoolAll2" style="list-style: none; padding: 0; margin: 0;"></ul>
+                
+            `;  // 後で使用するためにIDを設定
+
+            // 企画Aの待ち時間を取得して表示
+            getWaitingTime('企画A').then(waitingTime => {
+                document.getElementById('eventListHighSchoolAll').innerHTML += `
+                    <li>
+                        <div style="display: flex; flex-direction: column; box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2); padding: 10px; border-radius: 5px; background-color: #fff; margin-bottom: 10px;">
+                            <div style="display: flex; align-items: center;">
+                                <img src="img/halloween-4585684_1280.jpg" alt="Event 1" width="100" style="margin-right: 10px; border-radius: 5px;"/>
+                                <span style="font-size: 1.2em; font-weight: bold;">企画A</span>
+                            </div>
+                            <span style="font-size: 1.1em; color: #333;">待ち時間: ${waitingTime}</span>
+                        </div>
+                    </li>`;
+            });
+
+            // 企画Bの待ち時間を取得して表示
+            getWaitingTime('企画B').then(waitingTime => {
+                document.getElementById('eventListHighSchoolAll').innerHTML += `
+                    <li>
+                        <div style="display: flex; flex-direction: column; box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2); padding: 10px; border-radius: 5px; background-color: #fff; margin-bottom: 10px;">
+                            <div style="display: flex; align-items: center;">
+                                <img src="img/halloween-4585684_1280.jpg" alt="Event 2" width="100" style="margin-right: 10px; border-radius: 5px;"/>
+                                <span style="font-size: 1.2em; font-weight: bold;">企画B</span>
+                            </div>
+                            <span style="font-size: 1.1em; color: #333;">待ち時間: ${waitingTime}</span>
+                        </div>
+                    </li>`;
+            });
+            
+        });
+
+
+
+
+        // ピンを立てる
+        const pin4 = new ol.Feature({
+            geometry: new ol.geom.Point(ol.proj.fromLonLat([139.41716, 35.89033])),
+        });
+        pin4.setStyle(new ol.style.Style({
+           
+            text: new ol.style.Text({
+                text: '正門',
+                font: 'bold 20px Calibri,sans-serif', // 文字を大きくする
+                fill: new ol.style.Fill({
+                    color: '#000',
+                }),
+                stroke: new ol.style.Stroke({
+                    color: '#fff',
+                    width: 4,
+                }),
+            }),
+        }));
+        const pinLayer4 = new ol.layer.Vector({
+            source: new ol.source.Vector({
+                features: [pin4],
+            }),
+        });
+        map.addLayer(pinLayer4);
+
+        // 画像を表示するためのレイヤーを作成
+        const imageLayer = new ol.layer.Vector({
+            source: new ol.source.Vector({
+                features: [
+                    new ol.Feature({
+                        geometry: new ol.geom.Point(ol.proj.fromLonLat([139.41800, 35.89050])),
+                        name: 'Image 1',
+                        description: 'これは画像1の詳細です。',
+                        imageUrl: 'img/halloween-4585684_1280.jpg'
+                    }),
+                    new ol.Feature({
+                        geometry: new ol.geom.Point(ol.proj.fromLonLat([139.41900, 35.89100])),
+                        name: 'Image 2',
+                        description: 'これは画像2の詳細です。',
+                        imageUrl: 'img/halloween-4585684_1280.jpg'
+                    })
+                ]
+            }),
+            style: function (feature) {
+                return new ol.style.Style({
+                    image: new ol.style.Icon({
+                        src: feature.get('imageUrl'),
+                        scale: 0.1, // 画像のサイズを調整
+                        anchor: [0.5, 0.5]
+                    }),
+                    text: new ol.style.Text({
+                        text: feature.get('name'),
+                        font: 'bold 12px Calibri,sans-serif',
+                        offsetY: -25,
+                        fill: new ol.style.Fill({
+                            color: '#000'
+                        }),
+                        stroke: new ol.style.Stroke({
+                            color: '#fff',
+                            width: 2
+                        })
+                    })
+                });
+            }
+        });
+        map.addLayer(imageLayer);
+
+        // 画像をクリックした時の処理
+        map.on('singleclick', function (evt) {
+            const clickedFeature = map.forEachFeatureAtPixel(evt.pixel, function (feature, layer) {
+                if (layer === imageLayer) {
+                   
+                    return feature;
+                }
+            });
+
+            if (clickedFeature) {
+                facilityDetails.innerHTML = '';
+                        eventList.innerHTML = '';
+                        
+                const name = clickedFeature.get('name');
+                const description = clickedFeature.get('description');
+                const imageUrl = clickedFeature.get('imageUrl');
+
+                facilityName.textContent = name;
+                facilityDetails.innerHTML = `
+                    <div style="padding: 20px; background-color: #f9f9f9; border-radius: 10px; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);">
+                        <img src="${imageUrl}" alt="${name}" style="width: 100%; height: auto; border-radius: 10px; margin-bottom: 15px;">
+                        <p style="color: #555;">${description}</p>
+                    </div>
+                `;
+                bottomSheet.classList.add('expanded');
+            }
         });
