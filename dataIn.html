@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>待ち時間入力</title>
+    <script type="module" src="dataIn.js"></script>
+
+</head>
+<body>
+    <h1>待ち時間入力</h1>
+    <form id="waitingTimeForm">
+        <label for="eventName">企画名:</label>
+        <select id="eventName">
+            <option value="企画A">企画A</option>
+            <option value="企画B">企画B</option>
+            <option value="企画C">企画C</option>
+            <!-- 他の企画名も追加可能 -->
+        </select>
+        <br>
+        <label for="hours">時間 (1~10):</label>
+        <input type="number" id="hours" min="1" max="10">
+        <br>
+        <label for="minutes">分 (5分単位):</label>
+        <input type="number" id="minutes" step="5" min="0" max="55">
+        <br>
+        <button type="submit">送信</button>
+    </form>
+
+   
+</body>
+</html>

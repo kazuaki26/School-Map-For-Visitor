@@ -5,6 +5,10 @@
         <title>Display a map</title>
         <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/ol@v10.1.0/ol.css">
         <script src="https://cdn.jsdelivr.net/npm/ol@v10.1.0/dist/ol.js"></script>
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/ol@latest/ol.css">
+        <script src="https://cdn.jsdelivr.net/npm/ol@latest/dist/ol.js"></script>
+        
+
         <style>
             body {
                 margin: 0;
@@ -12,11 +16,8 @@
             }
 
             #map {
-                position: absolute;
-                top: 0;
-                right: 0;
-                bottom: 0;
-                left: 0;
+                width: 100%;
+                height: 100vh;
             }
 
             #bottomSheet {
@@ -33,15 +34,15 @@
                 z-index: 10;
             }
 
-                   /* ボトムシートをドラッグするバーのスタイル */
-        #dragBar {
-            width: 60px;
-            height: 10px;
-            background-color: #ccc;
-            border-radius: 5px;
-            margin: 10px auto;
-            cursor: ns-resize;
-        }
+            /* ボトムシートをドラッグするバーのスタイル */
+            #dragBar {
+                width: 60px;
+                height: 10px;
+                background-color: #ccc;
+                border-radius: 5px;
+                margin: 10px auto;
+                cursor: ns-resize;
+            }
 
             #bottomContent {
                 padding: 10px;
@@ -69,11 +70,12 @@
                 position: fixed;
                 bottom: 0;
                 left: 0;
-                right: 0;
+                width: 100%;
+                height: 50%; /* 必要に応じて調整 */
                 background-color: #fff;
                 box-shadow: 0px -2px 10px rgba(0, 0, 0, 0.2);
                 border-radius: 16px 16px 0 0;
-                overflow-y: hidden;
+                overflow: hidden; /* ここを追加 */
                 transition: height 0.3s ease;
             }
 
@@ -90,46 +92,40 @@
             }
 
             .bottom-sheet-content {
+                height: 100%;
+                overflow-y: auto; /* ここを追加 */
                 padding: 16px;
-                overflow-y: auto;
-                height: calc(100% - 16px);
             }
 
-      
+            /* 新しいボタンエリアのスタイル */
+            .index-buttons {
+                position: fixed;
+                bottom: 10px;
+                right: 10px;
+            }
 
-             /* 新しいボタンエリアのスタイル */
-        .index-buttons {
-            position: fixed;
-            bottom: 0;
-            left: 0;
-            width: 100%;
-            background-color: #f1f1f1;
-            padding: 10px;
-            display: flex;
-            justify-content: center;
-            gap: 20px;
-            z-index: 15; /* ボトムシートより下に配置 */
-        }
+            .index-button {
+                margin: 5px;
+                padding: 10px 20px;
+                background-color: #00b3ff;
+                color: white;
+                border: none;
+                border-radius: 5px;
+                cursor: pointer;
+                font-size: 16px;
+            }
 
-        .index-button {
-            padding: 10px 20px;
-            background-color: #00b3ff;
-            color: white;
-            border: none;
-            border-radius: 5px;
-            cursor: pointer;
-            font-size: 16px;
-        }
+            .index-button:hover {
+                background-color: #007acc;
+            }
 
-        .index-button:hover {
-            background-color: #007acc;
-        }
-
-        /* ボタンが押されたときのスタイル */
-        .index-button:active {
-            background-color: #005f99;
-        }
+            /* ボタンが押されたときのスタイル */
+            .index-button:active {
+                background-color: #005f99;
+            }
         </style>
+
+        <script type="module" src="app.js"></script>
     </head>
     <body>
         <!-- マップを表示 -->
@@ -151,518 +147,5 @@
             <button class="index-button" id="homeButton">ホーム</button>
             <button class="index-button" id="eventListButton">企画一覧</button>
         </div>
-    
-        <script>
-const map = new ol.Map({
-    layers: [
-        new ol.layer.Tile({
-            source: new ol.source.XYZ({
-                // MapTilerのタイルURL
-                url: 'https://api.maptiler.com/maps/dataviz/{z}/{x}/{y}.png?key=yQkawE5XFo6tPXoFgf1w',
-            }),
-        }),
-    ],
-    target: 'map',
-    view: new ol.View({
-        center: ol.proj.fromLonLat([139.417877, 35.890846]), // 中心座標
-        zoom: 18.5,
-        rotation: 4.40708, // 地図を東向きに固定 (ラジアンで設定)
-    }),
-});
-
-
-            const school = new ol.layer.Vector({
-                source: new ol.source.Vector({
-                    url: 'https://api.maptiler.com/data/725d787a-7b06-4de0-802b-c011f885fe68/features.json?key=yQkawE5XFo6tPXoFgf1w',
-                    format: new ol.format.GeoJSON(),
-                }),
-                style: function (feature) {
-                    return new ol.style.Style({
-                        fill: new ol.style.Fill({
-                            color: 'rgba(0, 238, 255, 0.6)',
-                        }),
-                        stroke: new ol.style.Stroke({
-                            color: '#00b3ff',
-                            width: 3,
-                        }),
-                        text: new ol.style.Text({
-                            font: '18px Calibri,sans-serif',
-                            text: feature.get('name'), // 常に施設の名前を表示
-                            fill: new ol.style.Fill({
-                                color: '#000',
-                            }),
-                            stroke: new ol.style.Stroke({
-                                color: '#fff',
-                                width: 3,
-                            }),
-                        }),
-                    });
-                },
-            });
-            map.addLayer(school);
-            
-            const High3 = new ol.layer.Vector({
-                source: new ol.source.Vector({
-                    url: 'https://api.maptiler.com/data/009dbd55-d792-4cb3-b15d-b07984dd31b2/features.json?key=yQkawE5XFo6tPXoFgf1w',
-                    format: new ol.format.GeoJSON(),
-                }),
-                style: function (feature) {
-                    return new ol.style.Style({
-                        fill: new ol.style.Fill({
-                            color: 'rgba(66, 255, 98, 0.6)',
-                        }),
-                        stroke: new ol.style.Stroke({
-                            color: '#4c9c49',
-                            width: 3,
-                        }),
-                        text: new ol.style.Text({
-                            font: '18px Calibri,sans-serif',
-                            text: feature.get('name') || '', // 常に施設の名前を表示
-                            fill: new ol.style.Fill({
-                                color: '#000',
-                            }),
-                            stroke: new ol.style.Stroke({
-                                color: '#fff',
-                                width: 3,
-                            }),
-                        }),
-                    });
-                },
-            });
-            map.addLayer(High3);
-
-            const bottomSheet = document.getElementById('bottomSheet');
-            const facilityName = document.getElementById('facilityName');
-            const facilityDetails = document.getElementById('facilityDetails');
-            const eventList = document.getElementById('eventList');
-            const homeButton = document.getElementById('homeButton');
-            const eventListButton = document.getElementById('eventListButton');
-            let pinLayer = null;
-
-            // 施設ポリゴンをクリックした時の処理
-            map.on('singleclick', function (evt) {
-                const feature = map.forEachFeatureAtPixel(evt.pixel, function (feature, layer) {
-                    if (layer === school || layer === High3) {
-                        return feature;
-                    }
-                });
-
-                if (feature) {
-                    const facility = feature.get('name');
-                    if (facility) {
-                        facilityName.textContent = facility;
-
-                        // 各施設の企画名と画像リストを表示
-                        switch (facility) {
-                            case '高校棟':
-                                eventList.innerHTML = `
-                                    <h3>高校棟の企画一覧</h3>
-                                    <ul>
-                                        <li>
-                                            <div style="display: flex; align-items: center; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); padding: 10px; border-radius: 5px; background-color: #fff; margin-bottom: 10px;">
-                                                <img src="img/halloween-4585684_1280.jpg" alt="Event 1" width="100" style="margin-right: 10px; border-radius: 5px;"/>
-                                                <span>企画A</span>
-                                            </div>
-                                            
-                                            <div style="display: flex; align-items: center; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); padding: 10px; border-radius: 5px; background-color: #fff; margin-bottom: 10px;">
-                                                <img src="img/halloween-4585684_1280.jpg" alt="Event 2" width="100" style="margin-right: 10px; border-radius: 5px;"/>
-                                                <span>企画B</span>
-                                            </div>
-                                        </li>
-                                    </ul>`;
-
-                                // 画面の中心を移動
-                                map.getView().animate({
-                                    center: ol.proj.fromLonLat([139.41713, 35.89102]),
-                                    duration: 1000 // アニメーションの時間を1秒に設定
-                                });
-
-                                // 既存のピンを削除
-                                if (pinLayer) {
-                                    map.removeLayer(pinLayer);
-                                }
-
-                                // ピンを立てる
-                                const pin = new ol.Feature({
-                                    geometry: new ol.geom.Point(ol.proj.fromLonLat([139.41793, 35.89105])),
-                                });
-                                pin.setStyle(new ol.style.Style({
-                                    image: new ol.style.Icon({
-                                        src: 'https://cdn.mapmarker.io/api/v1/pin?text=P&size=50&hoffset=1',
-                                        anchor: [0.5, 1],
-                                    }),
-                                    text: new ol.style.Text({
-                                        text: '高校棟',
-                                        font: 'bold 20px Calibri,sans-serif', // 文字を大きくする
-                                        offsetY: -60,
-                                        fill: new ol.style.Fill({
-                                            color: '#000',
-                                        }),
-                                        stroke: new ol.style.Stroke({
-                                            color: '#fff',
-                                            width: 2,
-                                        }),
-                                    }),
-                                }));
-                                pinLayer = new ol.layer.Vector({
-                                    source: new ol.source.Vector({
-                                        features: [pin],
-                                    }),
-                                });
-                                map.addLayer(pinLayer);
-
-                                break;
-                            case '高校三年生棟':
-                                eventList.innerHTML = `
-                                    <h3>体育館の企画一覧</h3>
-                                    <ul>
-                                        <li>
-                                            <div style="display: flex; align-items: center; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); padding: 10px; border-radius: 5px; background-color: #fff; margin-bottom: 10px;">
-                                                <img src="img/halloween-4585684_1280.jpg" alt="Event 3" width="100" style="margin-right: 10px; border-radius: 5px;"/>
-                                                <span>企画C</span>
-                                            </div>
-                                            
-                                            <div style="display: flex; align-items: center; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); padding: 10px; border-radius: 5px; background-color: #fff; margin-bottom: 10px;">
-                                                <img src="img/halloween-4585684_1280.jpg" alt="Event 4" width="100" style="margin-right: 10px; border-radius: 5px;"/>
-                                                <span>企画D</span>
-                                            </div>
-                                        </li>
-                                    </ul>`;
-
-
-                                // 画面の中心を移動
-                                map.getView().animate({
-                                    center: ol.proj.fromLonLat([139.41784, 35.89122]),
-                                    duration: 1000 // アニメーションの時間を1秒に設定
-                                });
-
-                                // 既存のピンを削除
-                                if (pinLayer) {
-                                    map.removeLayer(pinLayer);
-                                }
-
-                                // ピンを立てる
-                                const pin2 = new ol.Feature({
-                                    geometry: new ol.geom.Point(ol.proj.fromLonLat([139.41864, 35.89102])),
-                                });
-                                pin2.setStyle(new ol.style.Style({
-                                    image: new ol.style.Icon({
-                                        src: 'https://cdn.mapmarker.io/api/v1/pin?text=P&size=50&hoffset=1',
-                                        anchor: [0.5, 1],
-                                    }),
-                                    text: new ol.style.Text({
-                                        text: '高校三年生棟',
-                                        font: 'bold 20px Calibri,sans-serif', // 文字を大きくする
-                                        offsetY: -60,
-                                        fill: new ol.style.Fill({
-                                            color: '#000',
-                                        }),
-                                        stroke: new ol.style.Stroke({
-                                            color: '#fff',
-                                            width: 2,
-                                        }),
-                                    }),
-                                }));
-                                pinLayer = new ol.layer.Vector({
-                                    source: new ol.source.Vector({
-                                        features: [pin2],
-                                    }),
-                                });
-                                map.addLayer(pinLayer);
-
-                                break;
-                            case '図書館':
-                                eventList.innerHTML = `
-                                    <h3>図書館の企画一覧</h3>
-                                    <ul>
-                                        <li><img src="img/halloween-4585684_1280.jpg" alt="Event 5" width="100" /><span>企画E</span></li>
-                                        <li><img src="img/halloween-4585684_1280.jpg" alt="Event 6" width="100" /><span>企画F</span></li>
-                                    </ul>`;
-
-                                // 画面の中心を移動
-                                map.getView().animate({
-                                    center: ol.proj.fromLonLat([139.41918, 35.89163]),
-                                    duration: 1000 // アニメーションの時間を1秒に設定
-                                });
-
-                                // 既存のピンを削除
-                                if (pinLayer) {
-                                    map.removeLayer(pinLayer);
-                                }
-
-                                // ピンを立てる
-                                const pin3 = new ol.Feature({
-                                    geometry: new ol.geom.Point(ol.proj.fromLonLat([139.41918, 35.89163])),
-                                });
-                                pin3.setStyle(new ol.style.Style({
-                                    image: new ol.style.Icon({
-                                        src: 'https://cdn.mapmarker.io/api/v1/pin?text=P&size=50&hoffset=1',
-                                        anchor: [0.5, 1],
-                                    }),
-                                    text: new ol.style.Text({
-                                        text: '図書館',
-                                        font: 'bold 20px Calibri,sans-serif', // 文字を大きくする
-                                        offsetY: -60,
-                                        fill: new ol.style.Fill({
-                                            color: '#000',
-                                        }),
-                                        stroke: new ol.style.Stroke({
-                                            color: '#fff',
-                                            width: 2,
-                                        }),
-                                    }),
-                                }));
-                                pinLayer = new ol.layer.Vector({
-                                    source: new ol.source.Vector({
-                                        features: [pin3],
-                                    }),
-                                });
-                                map.addLayer(pinLayer);
-
-                                break;
-                            default:
-                                eventList.innerHTML = `<p>企画情報がありません。</p>`;
-                        }
-                        
-                        bottomSheet.classList.add('expanded');
-                    }
-                }
-            });
-
-
-            // // ホームボタンのクリック時の処理
-            // homeButton.addEventListener('click', function () {
-            //     facilityName.textContent = 'ホーム';
-            //     facilityDetails.textContent = 'ここにホームの内容が表示されます。';
-            //     eventList.innerHTML = ''; // 企画リストをリセット
-            // });
-
-            // // 企画一覧ボタンのクリック時の処理
-            // eventListButton.addEventListener('click', function () {
-            //     facilityName.textContent = '企画一覧';
-            //     facilityDetails.textContent = '';
-            //     eventList.innerHTML = `
-            //         <h3>全施設の企画一覧</h3>
-            //         <ul>
-            //             <li><img src="event1.jpg" alt="Event 1" width="100" /><span>高校棟の企画A</span></li>
-            //             <li><img src="event2.jpg" alt="Event 2" width="100" /><span>高校棟の企画B</span></li>
-            //             <li><img src="event3.jpg" alt="Event 3" width="100" /><span>体育館の企画C</span></li>
-            //             <li><img src="event4.jpg" alt="Event 4" width="100" /><span>体育館の企画D</span></li>
-            //             <li><img src="event5.jpg" alt="Event 5" width="100" /><span>図書館の企画E</span></li>
-            //             <li><img src="event6.jpg" alt="Event 6" width="100" /><span>図書館の企画F</span></li>
-            //         </ul>`;
-            // });
-
-// 企画リスト内のアイテムがクリックされた時の処理
-eventList.addEventListener('click', function (event) {
-    const clickedItem = event.target.closest('div');
-    
-    if (clickedItem) {
-        // 企画名を取得
-        const eventName = clickedItem.querySelector('span').textContent;
-
-        // 企画ごとの詳細情報を表示
-        switch (eventName) {
-            case '企画A':
-                facilityDetails.innerHTML = `
-                    <h3>企画Aの詳細</h3>
-                    <p>これは高校棟の企画Aの詳細です。面白いアクティビティがあります！</p>
-                    <button id="backToListButton">高校棟の企画一覧に戻る</button>
-                `;
-                break;
-            case '企画B':
-                facilityDetails.innerHTML = `
-                    <h3>企画Bの詳細</h3>
-                    <p>これは高校棟の企画Bの詳細です。興味深い内容が盛りだくさんです！</p>
-                    <button id="backToListButton">高校棟の企画一覧に戻る</button>
-                `;
-                break;
-            case '企画C':
-                facilityDetails.innerHTML = `
-                    <h3>企画Cの詳細</h3>
-                    <p>体育館の企画Cの詳細情報です。体を動かす楽しい企画です！</p>
-                                        <button id="backToListButton">高校棟の企画一覧に戻る</button>
-
-                `;
-                break;
-            case '企画D':
-                facilityDetails.innerHTML = `
-                    <h3>企画Dの詳細</h3>
-                    <p>体育館の企画Dの詳細です。全力で楽しめるイベントです！</p>
-                                        <button id="backToListButton">高校棟の企画一覧に戻る</button>
-
-                `;
-                break;
-            case '企画E':
-                facilityDetails.innerHTML = `
-                    <h3>企画Eの詳細</h3>
-                    <p>図書館の企画Eの詳細です。知識を深めることができます！</p>
-                                        <button id="backToListButton">高校棟の企画一覧に戻る</button>
-
-                `;
-                break;
-            case '企画F':
-                facilityDetails.innerHTML = `
-                    <h3>企画Fの詳細</h3>
-                    <p>図書館の企画Fの詳細です。楽しい読書体験が待っています！</p>
-                                        <button id="backToListButton">高校棟の企画一覧に戻る</button>
-
-                `;
-                break;
-            default:
-                facilityDetails.innerHTML = `<p>企画の詳細情報が見つかりません。</p>`;
-        }
-
-        // 企画リストを非表示にして、企画詳細を表示
-        eventList.style.display = 'none';
-        facilityDetails.style.display = 'block';
-    }
-});
-
-// 企画詳細から企画一覧に戻るボタンのクリック時の処理
-document.addEventListener('click', function (event) {
-    if (event.target && event.target.id === 'backToListButton') {
-        const facility = facilityName.textContent;
-        facilityDetails.style.display = 'none';
-        eventList.style.display = 'block';
-
-        switch (facility) {
-            case '高校棟':
-                eventList.innerHTML = `
-                    <h3>高校棟の企画一覧</h3>
-                    <ul>
-                        <li>
-                            <div style="display: flex; align-items: center; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); padding: 10px; border-radius: 5px; background-color: #fff; margin-bottom: 10px;">
-                                <img src="img/halloween-4585684_1280.jpg" alt="Event 1" width="100" style="margin-right: 10px; border-radius: 5px;"/>
-                                <span>企画A</span>
-                            </div>
-                            
-                            <div style="display: flex; align-items: center; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); padding: 10px; border-radius: 5px; background-color: #fff; margin-bottom: 10px;">
-                                <img src="img/halloween-4585684_1280.jpg" alt="Event 2" width="100" style="margin-right: 10px; border-radius: 5px;"/>
-                                <span>企画B</span>
-                            </div>
-                        </li>
-                    </ul>`;
-                break;
-            case '高校三年生棟':
-                eventList.innerHTML = `
-                    <h3>体育館の企画一覧</h3>
-                    <ul>
-                        <li>
-                            <div style="display: flex; align-items: center; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); padding: 10px; border-radius: 5px; background-color: #fff; margin-bottom: 10px;">
-                                <img src="img/halloween-4585684_1280.jpg" alt="Event 3" width="100" style="margin-right: 10px; border-radius: 5px;"/>
-                                <span>企画C</span>
-                            </div>
-                            
-                            <div style="display: flex; align-items: center; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); padding: 10px; border-radius: 5px; background-color: #fff; margin-bottom: 10px;">
-                                <img src="img/halloween-4585684_1280.jpg" alt="Event 4" width="100" style="margin-right: 10px; border-radius: 5px;"/>
-                                <span>企画D</span>
-                            </div>
-                        </li>
-                    </ul>`;
-                break;
-            case '図書館':
-                eventList.innerHTML = `
-                    <h3>図書館の企画一覧</h3>
-                    <ul>
-                        <li>
-                            <div style="display: flex; align-items: center; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); padding: 10px; border-radius: 5px; background-color: #fff; margin-bottom: 10px;">
-                                <img src="img/halloween-4585684_1280.jpg" alt="Event 5" width="100" style="margin-right: 10px; border-radius: 5px;"/>
-                                <span>企画E</span>
-                            </div>
-                            
-                            <div style="display: flex; align-items: center; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); padding: 10px; border-radius: 5px; background-color: #fff; margin-bottom: 10px;">
-                                <img src="img/halloween-4585684_1280.jpg" alt="Event 6" width="100" style="margin-right: 10px; border-radius: 5px;"/>
-                                <span>企画F</span>
-                            </div>
-                        </li>
-                    </ul>`;
-                break;
-            default:
-                eventList.innerHTML = `<p>企画情報がありません。</p>`;
-        }
-    }
-});
-
-
-
-
-let isDragging = false;
-let startY = 0;
-let startHeight = 0;
-
-const dragBar = document.getElementById('dragBar');
-// const bottomSheet = document.getElementById('bottomSheet'); // bottomSheet の要素を取得
-
-// マウスイベントによる開閉
-dragBar.addEventListener('mousedown', function (e) {
-    isDragging = true;
-    startY = e.clientY;
-    startHeight = bottomSheet.offsetHeight;
-    document.body.style.cursor = 'ns-resize'; // ドラッグ中のカーソル
-    bottomSheet.style.transition = 'none'; // ドラッグ中はトランジションを無効化
-});
-
-document.addEventListener('mousemove', function (e) {
-    if (!isDragging) return;
-    const deltaY = e.clientY - startY;
-    const newHeight = Math.max(startHeight - deltaY, 100); // 最小高さを100pxに設定
-    bottomSheet.style.height = newHeight + 'px';
-});
-
-document.addEventListener('mouseup', function () {
-    if (isDragging) {
-        isDragging = false;
-        document.body.style.cursor = 'default'; // カーソルを元に戻す
-        bottomSheet.style.transition = 'height 0.3s ease'; // ドラッグ終了後にトランジションを再度有効化
-    }
-});
-
-// タッチイベントによる開閉
-dragBar.addEventListener('touchstart', function (e) {
-    isDragging = true;
-    startY = e.touches[0].clientY;
-    startHeight = bottomSheet.offsetHeight;
-    bottomSheet.style.transition = 'none'; // ドラッグ中はトランジションを無効化
-});
-
-document.addEventListener('touchmove', function (e) {
-    if (!isDragging) return;
-    const deltaY = e.touches[0].clientY - startY;
-    const newHeight = Math.max(startHeight - deltaY, 100); // 最小高さを100pxに設定
-    bottomSheet.style.height = newHeight + 'px';
-    e.preventDefault(); // スクロールを防止
-});
-
-document.addEventListener('touchend', function () {
-    if (isDragging) {
-        isDragging = false;
-        bottomSheet.style.transition = 'height 0.3s ease'; // ドラッグ終了後にトランジションを再度有効化
-    }
-});
-
-            // ホームボタンのクリック時の処理
-        homeButton.addEventListener('click', function () {
-            facilityName.textContent = 'ホーム';
-            facilityDetails.textContent = 'ここにホームの内容が表示されます。';
-            eventList.innerHTML = ''; // 企画リストをリセット
-        });
-
-        // 企画一覧ボタンのクリック時の処理
-        eventListButton.addEventListener('click', function () {
-            facilityName.textContent = '企画一覧';
-            facilityDetails.textContent = '';
-            eventList.innerHTML = `
-                <h3>全施設の企画一覧</h3>
-                <ul>
-                    <li>高校棟の企画A</li>
-                    <li>高校棟の企画B</li>
-                    <li>体育館の企画C</li>
-                    <li>体育館の企画D</li>
-                    <li>図書館の企画E</li>
-                    <li>図書館の企画F</li>
-                </ul>`;
-        });
-        </script>
     </body>
 </html>
