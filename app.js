@@ -11,6 +11,9 @@ const firebaseConfig = {
   appId: "1:947581917836:web:75b2f9b6d204871f6cf9a9"
 };
 
+
+
+
 // Initialize Firebase
 const app = initializeApp(firebaseConfig);
 
@@ -106,6 +109,40 @@ map.getView().on('change:resolution', function() {
     const zoom = map.getView().getZoom();
     triangleLayer.setVisible(zoom > 19); // ズームレベル15以下で非表示
 });
+
+
+
+const deepGreenLayer = new ol.layer.Vector({
+    source: new ol.source.Vector({
+        url: 'https://api.maptiler.com/data/02131138-f171-43cd-9004-6680cec2ea66/features.json?key=yQkawE5XFo6tPXoFgf1w',
+        format: new ol.format.GeoJSON(),
+        strategy: ol.loadingstrategy.all // 全てのフィーチャーを読み込む
+    }),
+    style: function (feature) {
+        return new ol.style.Style({
+            fill: new ol.style.Fill({
+                color: 'rgba(0, 100, 0, 0.6)', // 深緑色
+            }),
+            stroke: new ol.style.Stroke({
+                color: '#006400',
+                width: 3,
+            }),
+            text: new ol.style.Text({
+                font: '12px Calibri,sans-serif',
+                text: feature.get('name') || '', // 常にポリゴンの名前を表示
+                fill: new ol.style.Fill({
+                    color: '#ffffff',
+                }),
+                stroke: new ol.style.Stroke({
+                    color: '#000000',
+                    width: 3,
+                }),
+                overflow: true, // Allow text to overflow the feature's extent
+            }),
+        });
+    },
+});
+map.addLayer(deepGreenLayer);
 
 
 // Add a vector layer to show user's location
@@ -250,7 +287,7 @@ if (navigator.geolocation) {
             // ポリゴンを押した時にホームの内容が表示されないようにする
             map.on('singleclick', function (evt) {
                 const feature = map.forEachFeatureAtPixel(evt.pixel, function (feature, layer) {
-                    if (layer === school || layer === High3) {
+                    if (layer === school || layer === High3 || layer === deepGreenLayer) {
                         return feature;
                     }
                 });
@@ -804,6 +841,682 @@ map.addLayer(pinLayer);
 
 
                         break;
+
+
+                        case '野球グラウンド':
+                            eventList.innerHTML = `
+                                <h3 style="font-size: 1.8em; color: #2c3e50; margin-bottom: 15px; border-left: 5px solid #2980b9; padding-left: 10px;">高校三年生棟の企画一覧</h3>
+                                <ul id="eventListHighSchool" style="list-style: none; padding: 0; margin: 0;"></ul>
+                                <button id="showFloorMapButton2" style="padding: 10px 20px; background-color: #007bff; color: #fff; border: none; border-radius: 5px; cursor: pointer; margin-top: 15px;">高校三年生棟のフロアマップを表示</button>
+                            `;  // 後で使用するためにIDを設定
+    
+                            // 企画Cの待ち時間を取得して表示
+                            getWaitingTime('企画C').then(waitingTime => {
+                                document.getElementById('eventListHighSchool').innerHTML += `
+                                    <li>
+                                        <div style="display: flex; flex-direction: column; box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2); padding: 10px; border-radius: 5px; background-color: #fff; margin-bottom: 10px;">
+                                            <div style="display: flex; align-items: center;">
+                                                <img src="img/halloween-4585684_1280.jpg" alt="Event 1" width="100" style="margin-right: 10px; border-radius: 5px;"/>
+                                                <span style="font-size: 1.2em; font-weight: bold;">企画C</span>
+                                            </div>
+                                            <span style="font-size: 1.1em; color: #333;">待ち時間: ${waitingTime}</span>
+                                        </div>
+                                    </li>`;
+                            });
+    
+                            // 企画Dの待ち時間を取得して表示
+                            getWaitingTime('企画D').then(waitingTime => {
+                                document.getElementById('eventListHighSchool').innerHTML += `
+                                    <li>
+                                        <div style="display: flex; flex-direction: column; box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2); padding: 10px; border-radius: 5px; background-color: #fff; margin-bottom: 10px;">
+                                            <div style="display: flex; align-items: center;">
+                                                <img src="img/halloween-4585684_1280.jpg" alt="Event 2" width="100" style="margin-right: 10px; border-radius: 5px;"/>
+                                                <span style="font-size: 1.2em; font-weight: bold;">企画D</span>
+                                            </div>
+                                            <span style="font-size: 1.1em; color: #333;">待ち時間: ${waitingTime}</span>
+                                        </div>
+                                    </li>`;
+                            });
+    
+                            // 画面の中心を移動
+                            map.getView().animate({
+                                center: ol.proj.fromLonLat([139.41784, 35.89122]),
+                                duration: 500 // アニメーションの時間を1秒に設定
+                            });
+    
+    
+                             // 既存のピンを削除
+                             if (pinLayer) {
+                                map.removeLayer(pinLayer);
+                            }
+    
+                            // ピンを立てる
+                            const pin5 = new ol.Feature({
+                                geometry: new ol.geom.Point(ol.proj.fromLonLat([139.41864, 35.89102])),
+                            });
+                            pin5.setStyle(new ol.style.Style({
+                                image: new ol.style.Icon({
+                                    src: 'img/mapicon_pin_red1.png',
+                                    anchor: [0.5, 1],
+                                    scale: 0.1, // ピンのサイズを調整
+                                }),
+                                text: new ol.style.Text({
+                                    text: '野球グラウンド',
+                                    font: 'bold 20px Calibri,sans-serif', // 文字を大きくする
+                                    offsetY: -60,
+                                    fill: new ol.style.Fill({
+                                        color: '#000',
+                                    }),
+                                    stroke: new ol.style.Stroke({
+                                        color: '#fff',
+                                        width: 4,
+                                    }),
+                                }),
+                            }));
+                            pinLayer = new ol.layer.Vector({
+                                source: new ol.source.Vector({
+                                    features: [pin5],
+                                }),
+                            });
+                            map.addLayer(pinLayer);
+    
+    
+    
+                                                 
+                        // フロアマップ表示ボタンのクリックイベントを設定
+                        document.getElementById('showFloorMapButton2').addEventListener('click', function(event) {
+                            event.stopPropagation(); // イベントのバブリングを停止
+    
+                            // モーダル要素を作成
+                            const modal = document.createElement('div');
+                            modal.style.position = 'fixed';
+                            modal.style.top = '0';
+                            modal.style.left = '0';
+                            modal.style.width = '100%';
+                            modal.style.height = '100%';
+                            modal.style.backgroundColor = 'rgba(255, 255, 255, 1)';
+                            modal.style.zIndex = '1000';
+                            modal.style.display = 'flex';
+                            modal.style.flexDirection = 'column';
+                            modal.style.alignItems = 'center';
+                            modal.style.justifyContent = 'flex-start'; // 上部に配置
+                            modal.style.overflowY = 'auto'; // スクロール可能にする
+                            modal.style.paddingTop = '60px'; // バックボタンのスペースを確保
+    
+                            // タイトルを作成
+                            const title = document.createElement('h1');
+                            title.textContent = '高校三年生棟フロアマップ';
+                            title.style.position = 'fixed';
+                            title.style.top = '20px';
+                            title.style.left = '50%';
+                            title.style.transform = 'translateX(-50%)';
+                            title.style.zIndex = '1001'; // モーダルの上に表示
+                            title.style.fontSize = '24px';
+                            title.style.color = '#333';
+    
+                            // バックボタンを作成
+                            const backButton = document.createElement('button');
+                            backButton.className = 'back-button';
+    
+                            // スタイルを追加
+                            const style = document.createElement('style');
+                            style.textContent = `
+                                .back-button {
+                                    position: fixed; // 常に画面の左上部に表示
+                                    top: 20px;
+                                    left: 20px;
+                                    width: 40px;
+                                    height: 40px;
+                                    border-radius: 50%;
+                                    background-color: #f0f0f0;
+                                    border: none;
+                                    cursor: pointer;
+                                    display: flex;
+                                    align-items: center;
+                                    justify-content: center;
+                                    z-index: 1001; // モーダルの上に表示
+                                }
+                                .back-button::before {
+                                    content: '←';
+                                    font-size: 24px;
+                                }
+                            `;
+                            document.head.appendChild(style);
+    
+                            // バックボタンのクリックイベントを設定
+                            backButton.addEventListener('click', function() {
+                                document.body.removeChild(modal);
+                            });
+    
+                            // 画像を作成
+                            const image2 = document.createElement('img');
+                            image2.src = 'img/25140795_450_0.jpg'; // フロアマップの画像URLを指定
+                            image2.style.width = 'calc(100% - 20px)'; // 画面の横幅に合わせて拡大し、左右に10pxのスペースを確保
+                            image2.style.height = 'auto'; // アスペクト比を維持
+                            image2.style.borderRadius = '10px';
+                            image2.style.padding = '10% 10%'; // 左右に10pxのパディングを追加
+    
+                            // モーダルにバックボタンと画像を追加
+                            modal.appendChild(backButton);
+                            modal.appendChild(title);
+                            modal.appendChild(image2);
+    
+                            // モーダルを画面に追加
+                            document.body.appendChild(modal);
+    
+                            // 初期状態で画像の一番上を表示
+                            modal.scrollTop = 0;
+                        });
+    
+    
+                           
+                            break;
+
+                            case '瞑想の広場':
+                                eventList.innerHTML = `
+                                    <h3 style="font-size: 1.8em; color: #2c3e50; margin-bottom: 15px; border-left: 5px solid #2980b9; padding-left: 10px;">瞑想の広場の企画一覧</h3>
+                                    <ul id="eventListHighSchool" style="list-style: none; padding: 0; margin: 0;"></ul>
+                                    <button id="showFloorMapButton2" style="padding: 10px 20px; background-color: #007bff; color: #fff; border: none; border-radius: 5px; cursor: pointer; margin-top: 15px;">高校三年生棟のフロアマップを表示</button>
+                                `;  // 後で使用するためにIDを設定
+        
+                                // 企画Cの待ち時間を取得して表示
+                                getWaitingTime('企画C').then(waitingTime => {
+                                    document.getElementById('eventListHighSchool').innerHTML += `
+                                        <li>
+                                            <div style="display: flex; flex-direction: column; box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2); padding: 10px; border-radius: 5px; background-color: #fff; margin-bottom: 10px;">
+                                                <div style="display: flex; align-items: center;">
+                                                    <img src="img/halloween-4585684_1280.jpg" alt="Event 1" width="100" style="margin-right: 10px; border-radius: 5px;"/>
+                                                    <span style="font-size: 1.2em; font-weight: bold;">企画C</span>
+                                                </div>
+                                                <span style="font-size: 1.1em; color: #333;">待ち時間: ${waitingTime}</span>
+                                            </div>
+                                        </li>`;
+                                });
+        
+                                // 企画Dの待ち時間を取得して表示
+                                getWaitingTime('企画D').then(waitingTime => {
+                                    document.getElementById('eventListHighSchool').innerHTML += `
+                                        <li>
+                                            <div style="display: flex; flex-direction: column; box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2); padding: 10px; border-radius: 5px; background-color: #fff; margin-bottom: 10px;">
+                                                <div style="display: flex; align-items: center;">
+                                                    <img src="img/halloween-4585684_1280.jpg" alt="Event 2" width="100" style="margin-right: 10px; border-radius: 5px;"/>
+                                                    <span style="font-size: 1.2em; font-weight: bold;">企画D</span>
+                                                </div>
+                                                <span style="font-size: 1.1em; color: #333;">待ち時間: ${waitingTime}</span>
+                                            </div>
+                                        </li>`;
+                                });
+        
+                                // 画面の中心を移動
+                                map.getView().animate({
+                                    center: ol.proj.fromLonLat([139.41784, 35.89122]),
+                                    duration: 500 // アニメーションの時間を1秒に設定
+                                });
+        
+        
+                                 // 既存のピンを削除
+                                 if (pinLayer) {
+                                    map.removeLayer(pinLayer);
+                                }
+        
+                                // ピンを立てる
+                                const pin6 = new ol.Feature({
+                                    geometry: new ol.geom.Point(ol.proj.fromLonLat([139.41864, 35.89102])),
+                                });
+                                pin6.setStyle(new ol.style.Style({
+                                    image: new ol.style.Icon({
+                                        src: 'img/mapicon_pin_red1.png',
+                                        anchor: [0.5, 1],
+                                        scale: 0.1, // ピンのサイズを調整
+                                    }),
+                                    text: new ol.style.Text({
+                                        text: '野球グラウンド',
+                                        font: 'bold 20px Calibri,sans-serif', // 文字を大きくする
+                                        offsetY: -60,
+                                        fill: new ol.style.Fill({
+                                            color: '#000',
+                                        }),
+                                        stroke: new ol.style.Stroke({
+                                            color: '#fff',
+                                            width: 4,
+                                        }),
+                                    }),
+                                }));
+                                pinLayer = new ol.layer.Vector({
+                                    source: new ol.source.Vector({
+                                        features: [pin6],
+                                    }),
+                                });
+                                map.addLayer(pinLayer);
+        
+        
+        
+                                                     
+                            // フロアマップ表示ボタンのクリックイベントを設定
+                            document.getElementById('showFloorMapButton2').addEventListener('click', function(event) {
+                                event.stopPropagation(); // イベントのバブリングを停止
+        
+                                // モーダル要素を作成
+                                const modal = document.createElement('div');
+                                modal.style.position = 'fixed';
+                                modal.style.top = '0';
+                                modal.style.left = '0';
+                                modal.style.width = '100%';
+                                modal.style.height = '100%';
+                                modal.style.backgroundColor = 'rgba(255, 255, 255, 1)';
+                                modal.style.zIndex = '1000';
+                                modal.style.display = 'flex';
+                                modal.style.flexDirection = 'column';
+                                modal.style.alignItems = 'center';
+                                modal.style.justifyContent = 'flex-start'; // 上部に配置
+                                modal.style.overflowY = 'auto'; // スクロール可能にする
+                                modal.style.paddingTop = '60px'; // バックボタンのスペースを確保
+        
+                                // タイトルを作成
+                                const title = document.createElement('h1');
+                                title.textContent = '高校三年生棟フロアマップ';
+                                title.style.position = 'fixed';
+                                title.style.top = '20px';
+                                title.style.left = '50%';
+                                title.style.transform = 'translateX(-50%)';
+                                title.style.zIndex = '1001'; // モーダルの上に表示
+                                title.style.fontSize = '24px';
+                                title.style.color = '#333';
+        
+                                // バックボタンを作成
+                                const backButton = document.createElement('button');
+                                backButton.className = 'back-button';
+        
+                                // スタイルを追加
+                                const style = document.createElement('style');
+                                style.textContent = `
+                                    .back-button {
+                                        position: fixed; // 常に画面の左上部に表示
+                                        top: 20px;
+                                        left: 20px;
+                                        width: 40px;
+                                        height: 40px;
+                                        border-radius: 50%;
+                                        background-color: #f0f0f0;
+                                        border: none;
+                                        cursor: pointer;
+                                        display: flex;
+                                        align-items: center;
+                                        justify-content: center;
+                                        z-index: 1001; // モーダルの上に表示
+                                    }
+                                    .back-button::before {
+                                        content: '←';
+                                        font-size: 24px;
+                                    }
+                                `;
+                                document.head.appendChild(style);
+        
+                                // バックボタンのクリックイベントを設定
+                                backButton.addEventListener('click', function() {
+                                    document.body.removeChild(modal);
+                                });
+        
+                                // 画像を作成
+                                const image2 = document.createElement('img');
+                                image2.src = 'img/25140795_450_0.jpg'; // フロアマップの画像URLを指定
+                                image2.style.width = 'calc(100% - 20px)'; // 画面の横幅に合わせて拡大し、左右に10pxのスペースを確保
+                                image2.style.height = 'auto'; // アスペクト比を維持
+                                image2.style.borderRadius = '10px';
+                                image2.style.padding = '10% 10%'; // 左右に10pxのパディングを追加
+        
+                                // モーダルにバックボタンと画像を追加
+                                modal.appendChild(backButton);
+                                modal.appendChild(title);
+                                modal.appendChild(image2);
+        
+                                // モーダルを画面に追加
+                                document.body.appendChild(modal);
+        
+                                // 初期状態で画像の一番上を表示
+                                modal.scrollTop = 0;
+                            });
+        
+        
+                               
+                                break;
+                                case '人工芝グラウンド':
+                                    eventList.innerHTML = `
+                                        <h3 style="font-size: 1.8em; color: #2c3e50; margin-bottom: 15px; border-left: 5px solid #2980b9; padding-left: 10px;">人工芝グラウンドの企画一覧</h3>
+                                        <ul id="eventListHighSchool" style="list-style: none; padding: 0; margin: 0;"></ul>
+                                        <button id="showFloorMapButton2" style="padding: 10px 20px; background-color: #007bff; color: #fff; border: none; border-radius: 5px; cursor: pointer; margin-top: 15px;">高校三年生棟のフロアマップを表示</button>
+                                    `;  // 後で使用するためにIDを設定
+            
+                                    // 企画Cの待ち時間を取得して表示
+                                    getWaitingTime('企画C').then(waitingTime => {
+                                        document.getElementById('eventListHighSchool').innerHTML += `
+                                            <li>
+                                                <div style="display: flex; flex-direction: column; box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2); padding: 10px; border-radius: 5px; background-color: #fff; margin-bottom: 10px;">
+                                                    <div style="display: flex; align-items: center;">
+                                                        <img src="img/halloween-4585684_1280.jpg" alt="Event 1" width="100" style="margin-right: 10px; border-radius: 5px;"/>
+                                                        <span style="font-size: 1.2em; font-weight: bold;">企画C</span>
+                                                    </div>
+                                                    <span style="font-size: 1.1em; color: #333;">待ち時間: ${waitingTime}</span>
+                                                </div>
+                                            </li>`;
+                                    });
+            
+                                    // 企画Dの待ち時間を取得して表示
+                                    getWaitingTime('企画D').then(waitingTime => {
+                                        document.getElementById('eventListHighSchool').innerHTML += `
+                                            <li>
+                                                <div style="display: flex; flex-direction: column; box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2); padding: 10px; border-radius: 5px; background-color: #fff; margin-bottom: 10px;">
+                                                    <div style="display: flex; align-items: center;">
+                                                        <img src="img/halloween-4585684_1280.jpg" alt="Event 2" width="100" style="margin-right: 10px; border-radius: 5px;"/>
+                                                        <span style="font-size: 1.2em; font-weight: bold;">企画D</span>
+                                                    </div>
+                                                    <span style="font-size: 1.1em; color: #333;">待ち時間: ${waitingTime}</span>
+                                                </div>
+                                            </li>`;
+                                    });
+            
+                                    // 画面の中心を移動
+                                    map.getView().animate({
+                                        center: ol.proj.fromLonLat([139.41784, 35.89122]),
+                                        duration: 500 // アニメーションの時間を1秒に設定
+                                    });
+            
+            
+                                     // 既存のピンを削除
+                                     if (pinLayer) {
+                                        map.removeLayer(pinLayer);
+                                    }
+            
+                                    // ピンを立てる
+                                    const pin8 = new ol.Feature({
+                                        geometry: new ol.geom.Point(ol.proj.fromLonLat([139.41864, 35.89102])),
+                                    });
+                                    pin8.setStyle(new ol.style.Style({
+                                        image: new ol.style.Icon({
+                                            src: 'img/mapicon_pin_red1.png',
+                                            anchor: [0.5, 1],
+                                            scale: 0.1, // ピンのサイズを調整
+                                        }),
+                                        text: new ol.style.Text({
+                                            text: '野球グラウンド',
+                                            font: 'bold 20px Calibri,sans-serif', // 文字を大きくする
+                                            offsetY: -60,
+                                            fill: new ol.style.Fill({
+                                                color: '#000',
+                                            }),
+                                            stroke: new ol.style.Stroke({
+                                                color: '#fff',
+                                                width: 4,
+                                            }),
+                                        }),
+                                    }));
+                                    pinLayer = new ol.layer.Vector({
+                                        source: new ol.source.Vector({
+                                            features: [pin8],
+                                        }),
+                                    });
+                                    map.addLayer(pinLayer);
+            
+            
+            
+                                                         
+                                // フロアマップ表示ボタンのクリックイベントを設定
+                                document.getElementById('showFloorMapButton2').addEventListener('click', function(event) {
+                                    event.stopPropagation(); // イベントのバブリングを停止
+            
+                                    // モーダル要素を作成
+                                    const modal = document.createElement('div');
+                                    modal.style.position = 'fixed';
+                                    modal.style.top = '0';
+                                    modal.style.left = '0';
+                                    modal.style.width = '100%';
+                                    modal.style.height = '100%';
+                                    modal.style.backgroundColor = 'rgba(255, 255, 255, 1)';
+                                    modal.style.zIndex = '1000';
+                                    modal.style.display = 'flex';
+                                    modal.style.flexDirection = 'column';
+                                    modal.style.alignItems = 'center';
+                                    modal.style.justifyContent = 'flex-start'; // 上部に配置
+                                    modal.style.overflowY = 'auto'; // スクロール可能にする
+                                    modal.style.paddingTop = '60px'; // バックボタンのスペースを確保
+            
+                                    // タイトルを作成
+                                    const title = document.createElement('h1');
+                                    title.textContent = '高校三年生棟フロアマップ';
+                                    title.style.position = 'fixed';
+                                    title.style.top = '20px';
+                                    title.style.left = '50%';
+                                    title.style.transform = 'translateX(-50%)';
+                                    title.style.zIndex = '1001'; // モーダルの上に表示
+                                    title.style.fontSize = '24px';
+                                    title.style.color = '#333';
+            
+                                    // バックボタンを作成
+                                    const backButton = document.createElement('button');
+                                    backButton.className = 'back-button';
+            
+                                    // スタイルを追加
+                                    const style = document.createElement('style');
+                                    style.textContent = `
+                                        .back-button {
+                                            position: fixed; // 常に画面の左上部に表示
+                                            top: 20px;
+                                            left: 20px;
+                                            width: 40px;
+                                            height: 40px;
+                                            border-radius: 50%;
+                                            background-color: #f0f0f0;
+                                            border: none;
+                                            cursor: pointer;
+                                            display: flex;
+                                            align-items: center;
+                                            justify-content: center;
+                                            z-index: 1001; // モーダルの上に表示
+                                        }
+                                        .back-button::before {
+                                            content: '←';
+                                            font-size: 24px;
+                                        }
+                                    `;
+                                    document.head.appendChild(style);
+            
+                                    // バックボタンのクリックイベントを設定
+                                    backButton.addEventListener('click', function() {
+                                        document.body.removeChild(modal);
+                                    });
+            
+                                    // 画像を作成
+                                    const image2 = document.createElement('img');
+                                    image2.src = 'img/25140795_450_0.jpg'; // フロアマップの画像URLを指定
+                                    image2.style.width = 'calc(100% - 20px)'; // 画面の横幅に合わせて拡大し、左右に10pxのスペースを確保
+                                    image2.style.height = 'auto'; // アスペクト比を維持
+                                    image2.style.borderRadius = '10px';
+                                    image2.style.padding = '10% 10%'; // 左右に10pxのパディングを追加
+            
+                                    // モーダルにバックボタンと画像を追加
+                                    modal.appendChild(backButton);
+                                    modal.appendChild(title);
+                                    modal.appendChild(image2);
+            
+                                    // モーダルを画面に追加
+                                    document.body.appendChild(modal);
+            
+                                    // 初期状態で画像の一番上を表示
+                                    modal.scrollTop = 0;
+                                });
+            
+            
+                                   
+                                    break;
+
+                                case '野球グラウンド':
+                                    eventList.innerHTML = `
+                                        <h3 style="font-size: 1.8em; color: #2c3e50; margin-bottom: 15px; border-left: 5px solid #2980b9; padding-left: 10px;">高校三年生棟の企画一覧</h3>
+                                        <ul id="eventListHighSchool" style="list-style: none; padding: 0; margin: 0;"></ul>
+                                        <button id="showFloorMapButton2" style="padding: 10px 20px; background-color: #007bff; color: #fff; border: none; border-radius: 5px; cursor: pointer; margin-top: 15px;">高校三年生棟のフロアマップを表示</button>
+                                    `;  // 後で使用するためにIDを設定
+            
+                                    // 企画Cの待ち時間を取得して表示
+                                    getWaitingTime('企画C').then(waitingTime => {
+                                        document.getElementById('eventListHighSchool').innerHTML += `
+                                            <li>
+                                                <div style="display: flex; flex-direction: column; box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2); padding: 10px; border-radius: 5px; background-color: #fff; margin-bottom: 10px;">
+                                                    <div style="display: flex; align-items: center;">
+                                                        <img src="img/halloween-4585684_1280.jpg" alt="Event 1" width="100" style="margin-right: 10px; border-radius: 5px;"/>
+                                                        <span style="font-size: 1.2em; font-weight: bold;">企画C</span>
+                                                    </div>
+                                                    <span style="font-size: 1.1em; color: #333;">待ち時間: ${waitingTime}</span>
+                                                </div>
+                                            </li>`;
+                                    });
+            
+                                    // 企画Dの待ち時間を取得して表示
+                                    getWaitingTime('企画D').then(waitingTime => {
+                                        document.getElementById('eventListHighSchool').innerHTML += `
+                                            <li>
+                                                <div style="display: flex; flex-direction: column; box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2); padding: 10px; border-radius: 5px; background-color: #fff; margin-bottom: 10px;">
+                                                    <div style="display: flex; align-items: center;">
+                                                        <img src="img/halloween-4585684_1280.jpg" alt="Event 2" width="100" style="margin-right: 10px; border-radius: 5px;"/>
+                                                        <span style="font-size: 1.2em; font-weight: bold;">企画D</span>
+                                                    </div>
+                                                    <span style="font-size: 1.1em; color: #333;">待ち時間: ${waitingTime}</span>
+                                                </div>
+                                            </li>`;
+                                    });
+            
+                                    // 画面の中心を移動
+                                    map.getView().animate({
+                                        center: ol.proj.fromLonLat([139.41784, 35.89122]),
+                                        duration: 500 // アニメーションの時間を1秒に設定
+                                    });
+            
+            
+                                     // 既存のピンを削除
+                                     if (pinLayer) {
+                                        map.removeLayer(pinLayer);
+                                    }
+            
+                                    // ピンを立てる
+                                    const pin7 = new ol.Feature({
+                                        geometry: new ol.geom.Point(ol.proj.fromLonLat([139.41864, 35.89102])),
+                                    });
+                                    pin7.setStyle(new ol.style.Style({
+                                        image: new ol.style.Icon({
+                                            src: 'img/mapicon_pin_red1.png',
+                                            anchor: [0.5, 1],
+                                            scale: 0.1, // ピンのサイズを調整
+                                        }),
+                                        text: new ol.style.Text({
+                                            text: '野球グラウンド',
+                                            font: 'bold 20px Calibri,sans-serif', // 文字を大きくする
+                                            offsetY: -60,
+                                            fill: new ol.style.Fill({
+                                                color: '#000',
+                                            }),
+                                            stroke: new ol.style.Stroke({
+                                                color: '#fff',
+                                                width: 4,
+                                            }),
+                                        }),
+                                    }));
+                                    pinLayer = new ol.layer.Vector({
+                                        source: new ol.source.Vector({
+                                            features: [pin7],
+                                        }),
+                                    });
+                                    map.addLayer(pinLayer);
+            
+            
+            
+                                                         
+                                // フロアマップ表示ボタンのクリックイベントを設定
+                                document.getElementById('showFloorMapButton2').addEventListener('click', function(event) {
+                                    event.stopPropagation(); // イベントのバブリングを停止
+            
+                                    // モーダル要素を作成
+                                    const modal = document.createElement('div');
+                                    modal.style.position = 'fixed';
+                                    modal.style.top = '0';
+                                    modal.style.left = '0';
+                                    modal.style.width = '100%';
+                                    modal.style.height = '100%';
+                                    modal.style.backgroundColor = 'rgba(255, 255, 255, 1)';
+                                    modal.style.zIndex = '1000';
+                                    modal.style.display = 'flex';
+                                    modal.style.flexDirection = 'column';
+                                    modal.style.alignItems = 'center';
+                                    modal.style.justifyContent = 'flex-start'; // 上部に配置
+                                    modal.style.overflowY = 'auto'; // スクロール可能にする
+                                    modal.style.paddingTop = '60px'; // バックボタンのスペースを確保
+            
+                                    // タイトルを作成
+                                    const title = document.createElement('h1');
+                                    title.textContent = '高校三年生棟フロアマップ';
+                                    title.style.position = 'fixed';
+                                    title.style.top = '20px';
+                                    title.style.left = '50%';
+                                    title.style.transform = 'translateX(-50%)';
+                                    title.style.zIndex = '1001'; // モーダルの上に表示
+                                    title.style.fontSize = '24px';
+                                    title.style.color = '#333';
+            
+                                    // バックボタンを作成
+                                    const backButton = document.createElement('button');
+                                    backButton.className = 'back-button';
+            
+                                    // スタイルを追加
+                                    const style = document.createElement('style');
+                                    style.textContent = `
+                                        .back-button {
+                                            position: fixed; // 常に画面の左上部に表示
+                                            top: 20px;
+                                            left: 20px;
+                                            width: 40px;
+                                            height: 40px;
+                                            border-radius: 50%;
+                                            background-color: #f0f0f0;
+                                            border: none;
+                                            cursor: pointer;
+                                            display: flex;
+                                            align-items: center;
+                                            justify-content: center;
+                                            z-index: 1001; // モーダルの上に表示
+                                        }
+                                        .back-button::before {
+                                            content: '←';
+                                            font-size: 24px;
+                                        }
+                                    `;
+                                    document.head.appendChild(style);
+            
+                                    // バックボタンのクリックイベントを設定
+                                    backButton.addEventListener('click', function() {
+                                        document.body.removeChild(modal);
+                                    });
+            
+                                    // 画像を作成
+                                    const image2 = document.createElement('img');
+                                    image2.src = 'img/25140795_450_0.jpg'; // フロアマップの画像URLを指定
+                                    image2.style.width = 'calc(100% - 20px)'; // 画面の横幅に合わせて拡大し、左右に10pxのスペースを確保
+                                    image2.style.height = 'auto'; // アスペクト比を維持
+                                    image2.style.borderRadius = '10px';
+                                    image2.style.padding = '10% 10%'; // 左右に10pxのパディングを追加
+            
+                                    // モーダルにバックボタンと画像を追加
+                                    modal.appendChild(backButton);
+                                    modal.appendChild(title);
+                                    modal.appendChild(image2);
+            
+                                    // モーダルを画面に追加
+                                    document.body.appendChild(modal);
+            
+                                    // 初期状態で画像の一番上を表示
+                                    modal.scrollTop = 0;
+                                });
+            
+            
+                                   
+                                    break;
                     default:
                         eventList.innerHTML = `<p>企画情報がありません。</p>`;
                 }
