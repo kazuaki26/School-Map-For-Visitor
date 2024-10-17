@@ -1879,6 +1879,8 @@ dragBar.addEventListener('touchstart', function (e) {
     startY = e.touches[0].clientY;
     startHeight = bottomSheet.offsetHeight;
     bottomSheet.style.transition = 'none'; // ドラッグ中はトランジションを無効化
+    e.preventDefault(); // スクロールを防止
+
 });
 
 document.addEventListener('touchmove', function (e) {
@@ -1893,6 +1895,7 @@ document.addEventListener('touchend', function () {
     if (isDragging) {
         isDragging = false;
         bottomSheet.style.transition = 'height 0.3s ease'; // ドラッグ終了後にトランジションを再度有効化
+        e.preventDefault();   //ここでもスクロール防止
     }
 });
 
