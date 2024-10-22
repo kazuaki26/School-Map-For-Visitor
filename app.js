@@ -112,6 +112,121 @@ map.getView().on('change:resolution', function() {
 
 
 
+// GeoJSONデータソースの設定
+const geoDataSource = new ol.source.Vector({
+    url: 'https://api.maptiler.com/data/f0c73024-861d-4571-8d92-e9dfbc1570ef/features.json?key=yQkawE5XFo6tPXoFgf1w',
+    format: new ol.format.GeoJSON(),
+    strategy: ol.loadingstrategy.all
+});
+
+// スタイルを作成する関数
+const createStyle = (feature, zoom, isSelected) => {
+    return new ol.style.Style({
+        fill: new ol.style.Fill({
+            color: isSelected ? 'rgba(255, 255, 0, 0.6)' : 'rgba(64, 224, 208, 0.6)', // 選択された場合は黄色、そうでない場合はデフォルトの色
+        }),
+        stroke: new ol.style.Stroke({
+            color: isSelected ? '#ffff00' : '#ffff00',
+            width: 2,
+        }),
+        text: new ol.style.Text({
+            font: '10px Calibri,sans-serif', // 文字の大きさ
+            text: feature.get('name') || '', // ポリゴンの名前を表示
+            fill: new ol.style.Fill({
+                color: '#000000',
+            }),
+            stroke: new ol.style.Stroke({
+                color: '#ffffff',
+                width: 3,
+            }),
+            overflow: true,
+            scale: zoom > 19 ? 1 : 0  // Zoom に応じた文字の表示・非表示
+        }),
+    });
+};
+
+// GeoJSONデータレイヤーの設定
+const geoDataLayer = new ol.layer.Vector({
+    source: geoDataSource,
+    style: function (feature) {
+        const zoom = map.getView().getZoom();  // 現在のズームレベルを取得
+        return createStyle(feature, zoom);     // スタイルを生成
+    }
+});
+
+// ズームレベルが変更されたときにスタイルを更新
+map.getView().on('change:resolution', function() {
+    const zoom = map.getView().getZoom();
+    
+    geoDataLayer.getSource().getFeatures().forEach(feature => {
+        const newStyle = createStyle(feature, zoom);  // 新しいスタイルを作成
+        feature.setStyle(newStyle);                   // 新しいスタイルを適用
+    });
+});
+
+// GeoJSONデータレイヤーを地図に追加
+map.addLayer(geoDataLayer);
+
+// オーバーレイの要素を作成
+const overlayElement = document.createElement('div');
+overlayElement.className = 'overlay';
+overlayElement.style.position = 'absolute';
+overlayElement.style.backgroundColor = 'white';
+overlayElement.style.padding = '10px';
+overlayElement.style.border = '1px solid black';
+overlayElement.style.borderRadius = '5px';
+overlayElement.style.boxShadow = '0 2px 10px rgba(0, 0, 0, 0.2)';
+overlayElement.style.width = '200px'; // 横幅を広げる
+
+// オーバーレイを作成
+const overlay = new ol.Overlay({
+    element: overlayElement,
+    positioning: 'bottom-center',
+    stopEvent: false,
+    offset: [0, -10]
+});
+map.addOverlay(overlay);
+
+// 現在選択されているフィーチャーを保持する変数
+let selectedFeature = null;
+
+// ポリゴンをクリックしたときのイベントリスナーを追加
+map.on('singleclick', function(evt) {
+    const feature = map.forEachFeatureAtPixel(evt.pixel, function(feature) {
+        return feature;
+    });
+
+    // すべてのフィーチャーのスタイルをデフォルトに戻す
+    geoDataLayer.getSource().getFeatures().forEach(f => {
+        const zoom = map.getView().getZoom();
+        f.setStyle(createStyle(f, zoom, false));
+    });
+
+    if (feature && feature.get('id') === 'specificPolygonId') { // 特定のポリゴンのIDをチェック
+        const coordinates = feature.getGeometry().getCoordinates();
+        const name = feature.get('name');
+        const description = feature.get('description') || '詳細情報はありません';
+
+        // オーバーレイの内容を設定
+        overlayElement.innerHTML = `<strong>${name}</strong><br>${description}`;
+        
+        // オーバーレイを表示
+        overlay.setPosition(evt.coordinate);
+
+        // クリックされたフィーチャーのスタイルを変更
+        const zoom = map.getView().getZoom();
+        feature.setStyle(createStyle(feature, zoom, true));
+
+        // 現在選択されているフィーチャーを更新
+        selectedFeature = feature;
+    } else {
+        // クリックした場所にフィーチャーがない場合、オーバーレイを非表示にする
+        overlay.setPosition(undefined);
+        selectedFeature = null;
+    }
+});
+
+
 const deepGreenLayer = new ol.layer.Vector({
     source: new ol.source.Vector({
         url: 'https://api.maptiler.com/data/02131138-f171-43cd-9004-6680cec2ea66/features.json?key=yQkawE5XFo6tPXoFgf1w',
@@ -2115,72 +2230,72 @@ document.addEventListener('touchend', function () {
         });
         map.addLayer(pinLayer4);
 
-        // 画像を表示するためのレイヤーを作成
-        const imageLayer = new ol.layer.Vector({
-            source: new ol.source.Vector({
-                features: [
-                    new ol.Feature({
-                        geometry: new ol.geom.Point(ol.proj.fromLonLat([139.41800, 35.89050])),
-                        name: 'Image 1',
-                        description: 'これは画像1の詳細です。',
-                        imageUrl: 'img/halloween-4585684_1280.jpg'
-                    }),
-                    new ol.Feature({
-                        geometry: new ol.geom.Point(ol.proj.fromLonLat([139.41900, 35.89100])),
-                        name: 'Image 2',
-                        description: 'これは画像2の詳細です。',
-                        imageUrl: 'img/halloween-4585684_1280.jpg'
-                    })
-                ]
-            }),
-            style: function (feature) {
-                return new ol.style.Style({
-                    image: new ol.style.Icon({
-                        src: feature.get('imageUrl'),
-                        scale: 0.1, // 画像のサイズを調整
-                        anchor: [0.5, 0.5]
-                    }),
-                    text: new ol.style.Text({
-                        text: feature.get('name'),
-                        font: 'bold 12px Calibri,sans-serif',
-                        offsetY: -25,
-                        fill: new ol.style.Fill({
-                            color: '#000'
-                        }),
-                        stroke: new ol.style.Stroke({
-                            color: '#fff',
-                            width: 2
-                        })
-                    })
-                });
-            }
-        });
-        map.addLayer(imageLayer);
+        // // 画像を表示するためのレイヤーを作成
+        // const imageLayer = new ol.layer.Vector({
+        //     source: new ol.source.Vector({
+        //         features: [
+        //             new ol.Feature({
+        //                 geometry: new ol.geom.Point(ol.proj.fromLonLat([139.41800, 35.89050])),
+        //                 name: 'Image 1',
+        //                 description: 'これは画像1の詳細です。',
+        //                 imageUrl: 'img/halloween-4585684_1280.jpg'
+        //             }),
+        //             new ol.Feature({
+        //                 geometry: new ol.geom.Point(ol.proj.fromLonLat([139.41900, 35.89100])),
+        //                 name: 'Image 2',
+        //                 description: 'これは画像2の詳細です。',
+        //                 imageUrl: 'img/halloween-4585684_1280.jpg'
+        //             })
+        //         ]
+        //     }),
+        //     style: function (feature) {
+        //         return new ol.style.Style({
+        //             image: new ol.style.Icon({
+        //                 src: feature.get('imageUrl'),
+        //                 scale: 0.1, // 画像のサイズを調整
+        //                 anchor: [0.5, 0.5]
+        //             }),
+        //             text: new ol.style.Text({
+        //                 text: feature.get('name'),
+        //                 font: 'bold 12px Calibri,sans-serif',
+        //                 offsetY: -25,
+        //                 fill: new ol.style.Fill({
+        //                     color: '#000'
+        //                 }),
+        //                 stroke: new ol.style.Stroke({
+        //                     color: '#fff',
+        //                     width: 2
+        //                 })
+        //             })
+        //         });
+        //     }
+        // });
+        // map.addLayer(imageLayer);
 
-        // 画像をクリックした時の処理
-        map.on('singleclick', function (evt) {
-            const clickedFeature = map.forEachFeatureAtPixel(evt.pixel, function (feature, layer) {
-                if (layer === imageLayer) {
+        // // 画像をクリックした時の処理
+        // map.on('singleclick', function (evt) {
+        //     const clickedFeature = map.forEachFeatureAtPixel(evt.pixel, function (feature, layer) {
+        //         if (layer === imageLayer) {
                    
-                    return feature;
-                }
-            });
+        //             return feature;
+        //         }
+        //     });
 
-            if (clickedFeature) {
-                facilityDetails.innerHTML = '';
-                eventList.innerHTML = '';
+        //     if (clickedFeature) {
+        //         facilityDetails.innerHTML = '';
+        //         eventList.innerHTML = '';
                         
-                const name = clickedFeature.get('name');
-                const description = clickedFeature.get('description');
-                const imageUrl = clickedFeature.get('imageUrl');
+        //         const name = clickedFeature.get('name');
+        //         const description = clickedFeature.get('description');
+        //         const imageUrl = clickedFeature.get('imageUrl');
 
-                facilityName.textContent = name;
-                facilityDetails.innerHTML = `
-                    <div style="padding: 20px; background-color: #f9f9f9; border-radius: 10px; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);">
-                        <img src="${imageUrl}" alt="${name}" style="width: 100%; height: auto; border-radius: 10px; margin-bottom: 15px;">
-                        <p style="color: #555;">${description}</p>
-                    </div>
-                `;
-                bottomSheet.classList.add('expanded');
-            }
-        });
+        //         facilityName.textContent = name;
+        //         facilityDetails.innerHTML = `
+        //             <div style="padding: 20px; background-color: #f9f9f9; border-radius: 10px; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);">
+        //                 <img src="${imageUrl}" alt="${name}" style="width: 100%; height: auto; border-radius: 10px; margin-bottom: 15px;">
+        //                 <p style="color: #555;">${description}</p>
+        //             </div>
+        //         `;
+        //         bottomSheet.classList.add('expanded');
+        //     }
+        // });
