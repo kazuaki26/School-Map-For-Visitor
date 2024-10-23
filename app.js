@@ -126,7 +126,7 @@ const createStyle = (feature, zoom, isSelected) => {
             color: isSelected ? 'rgba(255, 255, 0, 0.6)' : 'rgba(64, 224, 208, 0.6)', // 選択された場合は黄色、そうでない場合はデフォルトの色
         }),
         stroke: new ol.style.Stroke({
-            color: isSelected ? '#ffff00' : '#ffff00',
+            color: isSelected ? '#1c636b' : '#1c636b',
             width: 2,
         }),
         text: new ol.style.Text({
@@ -183,7 +183,7 @@ const overlay = new ol.Overlay({
     element: overlayElement,
     positioning: 'bottom-center',
     stopEvent: false,
-    offset: [0, -10]
+    offset: [30, 10] // オフセットを調整して表示位置をずらす
 });
 map.addOverlay(overlay);
 
