@@ -140,10 +140,30 @@
             transform: translateY(-2px); /* ホバー時に少し浮かせる */
         }
 
+        .back-button {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: #f0f0f0;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1001;
+        }
+
+        .back-button::before {
+            content: '←';
+            font-size: 24px;
+        }
+
         /* モバイルデバイス向けのレスポンシブ調整 */
         @media (max-width: 768px) {
             .index-button {
-                width: calc(100% / 3);
                 font-size: 0.9em;
             }
 
