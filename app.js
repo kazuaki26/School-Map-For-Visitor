@@ -373,6 +373,41 @@ if (navigator.geolocation) {
             });
             map.addLayer(High3);
 
+
+            const JuniorHigh = new ol.layer.Vector({
+                source: new ol.source.Vector({
+                    url: 'https://api.maptiler.com/data/98b31289-0243-47df-a3bb-509daa582224/features.json?key=yQkawE5XFo6tPXoFgf1w',
+                    format: new ol.format.GeoJSON(),
+                    strategy: ol.loadingstrategy.all // 全てのフィーチャーを読み込む
+
+                }),
+                style: function (feature) {
+                    return new ol.style.Style({
+                        fill: new ol.style.Fill({
+                            color: 'rgba(66, 255, 98, 0.6)',
+                        }),
+                        stroke: new ol.style.Stroke({
+                            color: '#4c9c49',
+                            width: 3,
+                        }),
+                        text: new ol.style.Text({
+                            font: '12px Calibri,sans-serif',
+                            text: feature.get('name') || '', // 常に施設の名前を表示
+                            fill: new ol.style.Fill({
+                                color: '#969696',
+                            }),
+                            stroke: new ol.style.Stroke({
+                                color: '#fff',
+                                width: 3,
+                            }),
+                            overflow: true, // Allow text to overflow the feature's extent
+                        }),
+                    });
+                },
+            });
+            map.addLayer(JuniorHigh);
+
+
             const bottomSheet = document.getElementById('bottomSheet');
             const facilityName = document.getElementById('facilityName');
             const facilityDetails = document.getElementById('facilityDetails');
@@ -402,7 +437,7 @@ if (navigator.geolocation) {
             // ポリゴンを押した時にホームの内容が表示されないようにする
             map.on('singleclick', function (evt) {
                 const feature = map.forEachFeatureAtPixel(evt.pixel, function (feature, layer) {
-                    if (layer === school || layer === High3 || layer === deepGreenLayer) {
+                    if (layer === school || layer === High3 || layer === deepGreenLayer || layer === JuniorHigh) {
                         return feature;
                     }
                 });
@@ -844,7 +879,7 @@ map.addLayer(pinLayer);
                                 scale: 0.05, // ピンのサイズを調整
                             }),
                             text: new ol.style.Text({
-                                text: '図書館',
+                                text: '中学棟',
                                 font: 'bold 20px Calibri,sans-serif', // 文字を大きくする
                                 offsetY: -60,
                                 fill: new ol.style.Fill({
