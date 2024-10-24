@@ -13,7 +13,7 @@ const firebaseConfig = {
 };
 
 // Constants for repeated values
-const IMAGE_SRC = 'img/25140795_450_0.jpg';
+const IMAGE_SRC = 'img/MapFloor/HighSchool.jpg';
 const BUTTON_STYLE = 'padding: 10px 20px; background-color: #007bff; color: #fff; border: none; border-radius: 5px; cursor: pointer; margin-top: 15px;';
 const EVENT_LIST_STYLE = 'list-style: none; padding: 0; margin: 0;';
 const EVENT_ITEM_STYLE = 'display: flex; flex-direction: column; box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2); padding: 10px; border-radius: 5px; background-color: #fff; margin-bottom: 10px;';
@@ -155,7 +155,7 @@ function createModal(facilityId) {
 
         // 画像を作成
         const image = document.createElement('img');
-        image.src = IMAGE_SRC; // フロアマップの画像URLを指定
+        image.src = `img/MapFloor/${facilityId}.jpg`; // フロアマップの画像URLを指定
         image.style.width = 'calc(100% - 20px)'; // 画面の横幅に合わせて拡大し、左右に10pxのスペースを確保
         image.style.height = 'auto'; // アスペクト比を維持
         image.style.borderRadius = '10px';
@@ -941,6 +941,46 @@ document.addEventListener('DOMContentLoaded', function() {
                                         <button id="backToListButton" style="padding: 10px 20px; background-color: #007bff; color: #fff; border: none; border-radius: 5px; cursor: pointer;">図書館の企画一覧に戻る</button>
                                     </div>
                                 `;
+                                break;
+                                //ここから、高校棟3階
+                                case 'ポケモンカードバトル1':
+                                facilityDetails.innerHTML = `
+                                    <div style="padding: 20px; padding-bottom: 40px; background-color: #f9f9f9; border-radius: 10px; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);">
+                                        <div style="display: flex; align-items: center; margin-bottom: 15px;">
+                                            <img src="img/halloween-4585684_1280.jpg" alt="ポケモンカードバトル" style="width: 100px; height: 100px; border-radius: 10px; margin-right: 15px;">
+                                            <div>
+                                                <h3 style="color: #333; margin: 0;">ポケモンカードバトル</h3>
+                                                <p style="color: #555; margin: 0; "><strong>待ち時間:</strong> ${waitingTime}</p>
+                                            </div>
+                                        </div>
+                                        <p style="color: #555;"> ポケモンカードでバトルだ！ポケモンカードバトル実施！フリー対戦スペースもあります！高校棟、3階の317教室へお越しください！</p>
+                                        <p style="color: #26608c; font-weight: bold; font-size: 120%;"><strong>企画開催場所と時間</strong></p>
+                                        <p style="color: #555; "><strong>場所:</strong> 高校棟 317教室</p>
+                                        <p style="color: #555; "><strong>時間:</strong> 11:00 AM - 5:00 PM</p>
+                                        <button id="backToListButton" style="padding: 10px 20px; background-color: #007bff; color: #fff; border: none; border-radius: 5px; cursor: pointer;">図書館の企画一覧に戻る</button>
+                                    </div>
+                                `;
+                                break;
+                                case 'ポケモン!フリー対戦':
+                                    facilityDetails.innerHTML = `
+                                        <div style="padding: 20px; padding-bottom: 40px; background-color: #f9f9f9; border-radius: 10px; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);">
+                                            <div style="display: flex; align-items: center; margin-bottom: 15px;">
+                                                <img src="img/halloween-4585684_1280.jpg" alt="フリー対戦スペース" style="width: 100px; height: 100px; border-radius: 10px; margin-right: 15px;">
+                                                <div>
+                                                    <h3 style="color: #333; margin: 0;">フリー対戦スペース</h3>
+                                                    <p style="color: #555; margin: 0; "><strong>待ち時間:</strong> ${waitingTime}</p>
+                                                </div>
+                                            </div>
+                                            <p style="color: #555;"> ポケモンカードでバトルだ！フリー対戦スペースがあります！高校棟、3階の318教室へお越しください！</p>
+                                            <p style="color: #555;"> 注意: ポケモンカードバトルは、317教室へお越しください。</p>
+
+                                            <p style="color: #26608c; font-weight: bold; font-size: 120%;"><strong>企画開催場所と時間</strong></p>
+                                            <p style="color: #555; "><strong>場所:</strong> 高校棟 318教室</p>
+                                            <p style="color: #555; "><strong>時間:</strong> 11:00 AM - 5:00 PM</p>
+                                            <button id="backToListButton" style="padding: 10px 20px; background-color: #007bff; color: #fff; border: none; border-radius: 5px; cursor: pointer;">図書館の企画一覧に戻る</button>
+                                        </div>
+                                    `;
+                                    break;
                                 break;
 
 

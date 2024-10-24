@@ -31,6 +31,14 @@ const facilities = {
             {
                 id: 'NISHIMURA TAKUさん',          //追加ずみ
                 img: 'img/halloween-4585684_1280.jpg'
+            },
+            {
+                id: 'ポケモンカードバトル',          //追加ずみ
+                img: 'img/halloween-4585684_1280.jpg'
+            },
+            {
+                id: 'ポケモン!フリー対戦',          //追加ずみ
+                img: 'img/halloween-4585684_1280.jpg'
             }
 
         ],
@@ -117,7 +125,7 @@ const facilities = {
         events: [
             {
                 id: 'Haunted Shooting Party',
-                img: 'img/halloween-4585684_1280.jpg'
+                img: 'img/IMG_1875.jpeg'
             }
         ],
     },
