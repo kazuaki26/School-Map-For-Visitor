@@ -707,7 +707,7 @@ if (navigator.geolocation) {
             // ポリゴンを押した時にホームの内容が表示されないようにする
             map.on('singleclick', function (evt) {
                 const feature = map.forEachFeatureAtPixel(evt.pixel, function (feature, layer) {
-                    if (layer === school || layer === High3 || layer === deepGreenLayer || layer === JuniorHigh  || layer === ScienceHall) {
+                    if (layer === school || layer === High3 || layer === deepGreenLayer || layer === JuniorHigh  || layer === ScienceHall  || layer === univ ) {
                         return feature;
                     }
                 });
@@ -949,7 +949,7 @@ document.addEventListener('DOMContentLoaded', function() {
 // 
 // 
 //                                 
-                              //ここからサイエンスホール
+                              //ここから大学
                               case 'みんなで蘇らせるお化けの街':
                                 facilityDetails.innerHTML = `
                                     <div style="padding: 20px; padding-bottom: 40px; background-color: #f9f9f9; border-radius: 10px; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);">
@@ -972,11 +972,35 @@ presented by デジタルクリエイト部</p>
                                     </div>
                                 `;
                                 break;
-                              //ここまでサイエンスホール
+                              //ここまで大学
 //                               
-// 
+// Haunted Shooting Party
 //                               
-                        case 'ウェルカム！70周年記念ゲート':
+
+                      //ここから、サイエンスホール
+                      case 'Haunted Shooting Party':
+                        facilityDetails.innerHTML = `
+                            <div style="padding: 20px; padding-bottom: 40px; background-color: #f9f9f9; border-radius: 10px; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);">
+                                <div style="display: flex; align-items: center; margin-bottom: 15px;">
+                                    <img src="img/halloween-4585684_1280.jpg" alt="Haunted Shooting Party" style="width: 100px; height: 100px; border-radius: 10px; margin-right: 15px;">
+                                    <div>
+                                        <h3 style="color: #333; margin: 0;">Haunted Shooting Party</h3>
+                                        <p style="color: #555; margin: 0; "><strong>待ち時間:</strong> ${waitingTime}</p>
+                                    </div>
+                                </div>
+                                <p style="color: #555;">正門を入ってすぐに見える、狭山市市政70周年を祝う特別なゲート。フォトスポットとしてもぴったり！思い出に残る写真をここで撮ろう。</p>
+                                <p style="color: #26608c; font-weight: bold; font-size: 120%;"><strong>企画開催場所と時間</strong></p>
+                                <p style="color: #555; "><strong>場所:</strong> サイエンスホール</p>
+                                <p style="color: #555; "><strong>時間:</strong> 11:00 AM - 5:00 PM</p>
+                                <button id="backToListButton" style="padding: 10px 20px; background-color: #007bff; color: #fff; border: none; border-radius: 5px; cursor: pointer;">図書館の企画一覧に戻る</button>
+                            </div>
+                        `;
+                        break;
+                      //ここまで、サイエンスホール
+//                               
+//
+//                        
+                      case 'ウェルカム！70周年記念ゲート':
                             facilityDetails.innerHTML = `
                                 <div style="padding: 20px; padding-bottom: 40px; background-color: #f9f9f9; border-radius: 10px; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);">
                                     <div style="display: flex; align-items: center; margin-bottom: 15px;">

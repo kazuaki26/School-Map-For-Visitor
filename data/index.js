@@ -116,11 +116,19 @@ const facilities = {
         lat: 35.892038,      //中心座標を取得している
         events: [
             {
-                id: 'みんなで蘇らせるお化けの街',
+                id: 'Haunted Shooting Party',
                 img: 'img/halloween-4585684_1280.jpg'
-            },
+            }
+        ],
+    },
+
+    大学棟: {
+        type: 'univ',
+        lon: 139.418061,
+        lat: 35.892038,      //中心座標を取得している
+        events: [
             {
-                id: '企画L',
+                id: 'みんなで蘇らせるお化けの街',   //これが大学等でやるやつ
                 img: 'img/halloween-4585684_1280.jpg'
             }
         ],
