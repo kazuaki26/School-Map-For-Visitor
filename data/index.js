@@ -5,13 +5,34 @@ const facilities = {
         lat: 35.89100,
         events: [
             {
-                id: 'コドラボ WONDER KIDS LABO WORKSHOP：ひかるクラゲのLEDランタン',
+                id: 'コドラボ WONDER KIDS LABO WORKSHOP：ひかるクラゲのLEDランタン',   //追加ずみ
                 img: 'img/halloween-4585684_1280.jpg'
             },
             {
-                id: '企画B',
+                id: '一番怖いtiktokコンテスト・コスチュームコンテスト特設会場',     //追加ずみ
+                img: 'img/halloween-4585684_1280.jpg'
+            },
+            {
+                id: 'コドラボWONDER KIDS LABO',           //追加ずみ
+                img: 'img/halloween-4585684_1280.jpg'
+            },
+            {
+                id: 'キッズエリアトーキョー',           //追加ずみ
+                img: 'img/halloween-4585684_1280.jpg'
+            },
+            {
+                id: '合同会社VALO(パロ)',          //追加ずみ
+                img: 'img/halloween-4585684_1280.jpg'
+            },
+            {
+                id: '中国の観光地を知って楽しむWORKSHOP',          //追加ずみ
+                img: 'img/halloween-4585684_1280.jpg'
+            },
+            {
+                id: 'NISHIMURA TAKUさん',          //追加ずみ
                 img: 'img/halloween-4585684_1280.jpg'
             }
+
         ],
     },
     高校三年生棟: {
@@ -81,6 +102,21 @@ const facilities = {
         events: [
             {
                 id: '企画K',
+                img: 'img/halloween-4585684_1280.jpg'
+            },
+            {
+                id: '企画L',
+                img: 'img/halloween-4585684_1280.jpg'
+            }
+        ],
+    },
+    サイエンスホール: {
+        type: 'ScienceHall',
+        lon: 139.418061,
+        lat: 35.892038,      //中心座標を取得している
+        events: [
+            {
+                id: 'みんなで蘇らせるお化けの街',
                 img: 'img/halloween-4585684_1280.jpg'
             },
             {
