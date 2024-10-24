@@ -50,9 +50,13 @@ const map = new ol.Map({
 });
 // 指定された座標と角度のリスト
 const coordinates = [
-    { coords: [139.41747, 35.89057], rotation: 0 },
-    { coords: [139.41800, 35.89100], rotation: Math.PI / 4 },
-    { coords: [139.41700, 35.89000], rotation: Math.PI / 2 }
+    { coords: [139.41763, 35.88977], rotation: 0 },
+    { coords: [139.41784, 35.89031], rotation: Math.PI / 4 },
+    { coords: [139.41892, 35.89152], rotation: Math.PI / 2 },
+    { coords: [139.41855, 35.89154], rotation: Math.PI / 3 },
+    { coords: [139.41886, 35.89131], rotation: Math.PI / 6 },
+    { coords: [139.41907, 35.89188], rotation: Math.PI / 8 },
+    { coords: [139.41918, 35.89187], rotation: Math.PI / 5 }
 ];
 
 let currentPinLayer = null;
@@ -186,7 +190,8 @@ function createPin(facilityId) {
             scale: 0.1, // ピンのサイズを調整
         }),
         text: new ol.style.Text({
-            facilityId,
+            text: facilityId,  // 施設の名前取得
+
             font: 'bold 20px Calibri,sans-serif', // 文字を大きくする
             offsetY: -60,
             fill: new ol.style.Fill({
@@ -450,6 +455,8 @@ const userLocationLayer = new ol.layer.Vector({
 map.addLayer(userLocationLayer);
 
 // Geolocation API to get user position
+//this has channged
+// Geolocation API to get user position
 if (navigator.geolocation) {
     navigator.geolocation.getCurrentPosition(
         (position) => {
@@ -486,7 +493,6 @@ if (navigator.geolocation) {
 } else {
     console.log('Geolocation is not supported by this browser.');
 }
-
 
             const school = new ol.layer.Vector({
                 source: new ol.source.Vector({
