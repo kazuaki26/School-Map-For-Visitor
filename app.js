@@ -1311,10 +1311,25 @@ let startY = 0;
 let startHeight = 0;
 
 const dragBar = document.getElementById('dragBar');
+const dragBarContainer = document.getElementById('dragBarContainer');
 // const bottomSheet = document.getElementById('bottomSheet'); // bottomSheet の要素を取得
 
+// Ensure eventList can scroll
+eventList.style.overflowY = 'auto';
+
+// Prevent background scrolling when touching eventList
+eventList.addEventListener('mousedown', function (e) {
+    if (isDragging) {
+        return;
+    }
+
+    eventList.addEventListener('touchmove', function (e) {
+        e.stopPropagation(); // Prevent background scrolling
+    }, { passive: false });
+});
+
 // マウスイベントによる開閉
-dragBar.addEventListener('mousedown', function (e) {
+dragBarContainer.addEventListener('mousedown', function (e) {
     isDragging = true;
     startY = e.clientY;
     startHeight = bottomSheet.offsetHeight;
@@ -1337,8 +1352,19 @@ document.addEventListener('mouseup', function () {
     }
 });
 
+// Prevent background scrolling when touching eventList
+eventList.addEventListener('touchstart', function (e) {
+    if (isDragging) {
+        return;
+    }
+
+    eventList.addEventListener('touchmove', function (e) {
+        e.stopPropagation(); // Prevent background scrolling
+    }, { passive: false });
+});
+
 // タッチイベントによる開閉
-dragBar.addEventListener('touchstart', function (e) {
+dragBarContainer.addEventListener('touchstart', function (e) {
     isDragging = true;
     startY = e.touches[0].clientY;
     startHeight = bottomSheet.offsetHeight;
@@ -1363,11 +1389,11 @@ document.addEventListener('touchend', function () {
     }
 });
 
-            // ホームボタンのクリック時の処理
-            homeButton.addEventListener('click', function () {
-                facilityName.style.display = 'none';
-                facilityDetails.style.display = 'none';
-                eventList.innerHTML = `
+// ホームボタンのクリック時の処理
+homeButton.addEventListener('click', function () {
+    facilityName.style.display = 'none';
+    facilityDetails.style.display = 'none';
+    eventList.innerHTML = `
    <h3 style="font-size: 1.8rem; color: #ff8c00; text-align: left; border-bottom: 2px solid #ff8c00; padding-bottom: 10px;">使い方や表示内容</h3>
     <p style="font-size: 1.1rem; line-height: 1.8; color: #363636; text-align: justify;">
       <strong style="font-size: 1.2rem;">西武学園文理 × 狭山市 ハロウィンイベントへようこそ！</strong>
