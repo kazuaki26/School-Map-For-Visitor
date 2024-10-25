@@ -60,7 +60,7 @@ const coordinates = [
 let currentPinLayer = null;
 
 // Function to create event list
-function createEventList(facilityId) {
+async function createEventList(facilityId) {
     const facility = facilities[facilityId];
     const events = facility.events;
 
@@ -78,12 +78,10 @@ function createEventList(facilityId) {
         </button >`;
 
     // 企画のリストから eventListItem を作成
-    events.forEach(event => {
-        getWaitingTime(event.id).then(waitingTime => {
-            document.getElementById(`eventList`).innerHTML +=
-                createEventListItem(event.id, waitingTime, event.img);
-        });
-    });
+    for (const event of events) {
+        const waitingTime = await getWaitingTime(event.id);
+        newEventList += createEventListItem(event.id, waitingTime, event.img);
+    }
 
     return newEventList;
 }
@@ -91,7 +89,7 @@ function createEventList(facilityId) {
 // Function to create event list item
 function createEventListItem(eventName, waitingTime, imageSrc) {
     return `
-        <li>
+        <li style="list-style: none;">
             <div style="${EVENT_ITEM_STYLE}">
                 <div style="display: flex; align-items: center;">
                     <img src="${imageSrc}" alt="${eventName}" width="100" style="${EVENT_IMAGE_STYLE}"/>
@@ -263,9 +261,9 @@ function createPin(facilityId) {
 //     createModal(facilityId);
 // }
 // 企画リストを表示する関数
-function renderEventListForFacility(facilityId) {
+async function renderEventListForFacility(facilityId) {
     const facility = facilities[facilityId];
-    eventList.innerHTML = createEventList(facilityId);
+    eventList.innerHTML = await createEventList(facilityId);
 
     // 画面の中心を移動
     const view = map.getView();
@@ -948,7 +946,7 @@ if (navigator.geolocation) {
             const eventListButton = document.getElementById('eventListButton');
 
          
-            map.on('singleclick', function (evt) {
+            map.on('singleclick', async (evt) => {
                 const feature = map.forEachFeatureAtPixel(evt.pixel, function (feature, layer) {
                     if (layer === school || layer === High3 || layer === deepGreenLayer || layer === JuniorHigh  || layer === ScienceHall  || layer === univ  || layer === GateAndBus ) {
                         return feature;
@@ -967,7 +965,7 @@ if (navigator.geolocation) {
                         // 各施設の企画名と画像リストを表示
                         facilityDetails.style.display = 'none';
                         eventList.style.display = 'block';
-                        renderEventListForFacility(facility);
+                        await renderEventListForFacility(facility);
 
                         bottomSheet.classList.add('expanded');
 
@@ -982,11 +980,11 @@ if (navigator.geolocation) {
             bottomSheet.style.maxHeight = '80vh'; // 最大高さを設定
 
             // ブラウザのバックボタンで戻った時の処理
-            window.addEventListener('popstate', function (event) {
+            window.addEventListener('popstate', async (event) => {
                 if (event.state && event.state.facility) {
                     const facility = event.state.facility;
                     facilityName.textContent = facility;
-                    renderEventListForFacility(facility);
+                    await renderEventListForFacility(facility);
                     bottomSheet.classList.add('expanded');
                 } else {
                     // 初期状態に戻す処理
@@ -1614,14 +1612,14 @@ function getWaitingTime(eventName) {
 }
 
 // 企画詳細から企画一覧に戻るボタンのクリック時の処理
-document.addEventListener('click', function (event) {
+document.addEventListener('click', async (event) => {
     if (event.target && event.target.id === 'backToListButton') {
         const facility = facilityName.textContent;
         facilityDetails.style.display = 'none';
         eventList.style.display = 'block';
 
         // 企画リストを表示する関数を呼び出す
-        renderEventListForFacility(facility);
+        await renderEventListForFacility(facility);
     }
 });
 
@@ -1727,12 +1725,12 @@ document.addEventListener('touchend', function () {
 });
 
 // 企画一覧ボタンのクリック時の処理
-eventListButton.addEventListener('click', function () {
+eventListButton.addEventListener('click', async () => {
     eventList.innerHTML = '';
 
-    Object.keys(facilities).forEach(facility => {
-        eventList.innerHTML += createEventList(facility);
-    });
+    for (const facility in facilities) {
+        eventList.innerHTML += await createEventList(facility);
+    }
 });
 
 // ホームボタンのクリック時の処理
