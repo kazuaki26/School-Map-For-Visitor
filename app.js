@@ -156,14 +156,14 @@ async function createEventList(facilityId) {
     eventList.replaceChildren();
 
     if (events !== null) {
-        return eventList.appendChild(await _createEventList(facilityId, events));
-    }
-
-    // TODO: this is bit hacky, but it works for now
-    // The eventList eventListener catches the clicks to map button, removing for now
-    for (const key in facilities) {
-        if (facilities[key].events) {
-            eventList.appendChild(await _createEventList(key, facilities[key].events, true));
+        eventList.appendChild(await _createEventList(facilityId, events));
+    } else {
+        // TODO: this is bit hacky, but it works for now
+        // The eventList eventListener catches the clicks to map button, removing for now
+        for (const key in facilities) {
+            if (facilities[key].events) {
+                eventList.appendChild(await _createEventList(key, facilities[key].events, true));
+            }
         }
     }
 
@@ -245,7 +245,7 @@ async function createEventDetail(facility, event, time, isAll) {
     eventDetail.appendChild(backToListButton);
     facilityDetails.appendChild(eventDetail);
 
-    eventDetail.scrollTop = 0;
+    bottomSheet.scrollTop = 0;
 }
 
 // Function to create modal
