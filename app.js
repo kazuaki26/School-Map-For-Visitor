@@ -59,11 +59,8 @@ const coordinates = [
 
 let currentPinLayer = null;
 
-// Function to create event list
-async function createEventList(facilityId) {
-    const facility = facilities[facilityId];
-    const events = facility.events;
-
+// function to create all events list
+async function _createEventList(facilityId, events) {
     let newEventList = `
         <h3 style="font-size: 1.8em; color: #2c3e50; margin-bottom: 15px; border-left: 5px solid #2980b9; padding-left: 10px;">${facilityId}の企画一覧</h3>
         <ul id="eventList" style="${EVENT_LIST_STYLE}"></ul>
@@ -81,6 +78,26 @@ async function createEventList(facilityId) {
     for (const event of events) {
         const waitingTime = await getWaitingTime(event.id);
         newEventList += createEventListItem(event.id, waitingTime, event.img);
+    }
+
+    return newEventList;
+}
+
+// Function to create event list
+async function createEventList(facilityId) {
+    const facility = facilities[facilityId];
+    let events = facility && facility.events || null;
+
+    if (events !== null) {
+        return _createEventList(facilityId, events);
+    }
+
+    // TODO: this is bit hacky, but it works for now
+    let newEventList = '';
+    for (const key in facilities) {
+        if (facilities[key].events) {
+            newEventList += await _createEventList(key, facilities[key].events);
+        }
     }
 
     return newEventList;
