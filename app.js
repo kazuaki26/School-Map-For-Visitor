@@ -1630,7 +1630,6 @@ let isDragging = false;
 let startY = 0;
 let startHeight = 0;
 
-const dragBar = document.getElementById('dragBar');
 const dragBarContainer = document.getElementById('dragBarContainer');
 // const bottomSheet = document.getElementById('bottomSheet'); // bottomSheet の要素を取得
 
