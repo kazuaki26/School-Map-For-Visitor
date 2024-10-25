@@ -95,6 +95,29 @@ const facilities = {
             }
         ],
     },
+    HalloweenPhotoSpot: {
+        type: 'highSchool',
+        lon: 139.41714,
+        lat: 35.89001,
+        events: [
+            {
+                id: 'HalloweenPhotoSpot',
+                img: 'img/MapFloor/EventImage/welcom-1.png'
+            }
+        ],
+    },
+    ウェルカム10周年記念ゲート: {
+        type: 'highSchool',
+        lon: 139.41710,
+        lat: 35.89040,
+        events: [
+            {
+                id: 'ウェルカム10周年記念ゲート',
+                img: 'img/MapFloor/welcomgate.png'
+            }
+        ],
+    },
+
     // 人工芝グラウンド: {
     //     type: 'highSchool',
     //     lon: 139.418061,

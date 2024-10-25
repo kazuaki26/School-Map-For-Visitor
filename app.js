@@ -237,6 +237,32 @@ function createPin(facilityId) {
 }
 
 //高校棟の企画リスト
+
+// function renderEventListForFacility(facilityId) {
+//     const facility = facilities[facilityId];
+//     eventList.innerHTML = createEventList(facilityId);
+
+//     // 画面の中心を移動
+//     const view = map.getView();
+//     const mapSize = map.getSize();
+//     const center = ol.proj.fromLonLat([facility.lon, facility.lat]);
+//     const pixel = map.getPixelFromCoordinate(center);
+//     const newCenter = map.getCoordinateFromPixel([pixel[0], pixel[1] + mapSize[1] * 0.2]);
+
+//     view.animate({
+//         center: newCenter,
+//         duration: 500 // アニメーションの時間を0.5秒に設定
+//     });
+
+//     // 既存のピンを削除
+//     if (currentPinLayer) {
+//         map.removeLayer(currentPinLayer);
+//     }
+
+//     currentPinLayer = createPin(facilityId);
+//     map.addLayer(currentPinLayer);
+//     createModal(facilityId);
+// }
 // 企画リストを表示する関数
 function renderEventListForFacility(facilityId) {
     const facility = facilities[facilityId];
@@ -682,6 +708,40 @@ if (navigator.geolocation) {
             });
             map.addLayer(school);
 
+            
+
+            const GateAndBus = new ol.layer.Vector({
+                source: new ol.source.Vector({
+                    url: 'https://api.maptiler.com/data/7d6f06ef-d0ce-4a64-9405-19f240ab238e/features.json?key=yQkawE5XFo6tPXoFgf1w',
+                    format: new ol.format.GeoJSON(),
+                    strategy: ol.loadingstrategy.all // 全てのフィーチャーを読み込む
+
+                }),
+                style: function (feature) {
+                    return new ol.style.Style({
+                        fill: new ol.style.Fill({
+                            color: 'rgba(0, 0, 0, 0)', // 完全に透明
+                        }),
+                        stroke: new ol.style.Stroke({
+                            color: 'rgba(0, 0, 0, 0)', // 完全に透明
+                            width: 3,
+                        }),
+                        text: new ol.style.Text({
+                            font: '12px Calibri,sans-serif',
+                            text: feature.get('name') || '', // 常に施設の名前を表示
+                            fill: new ol.style.Fill({
+                                color: '#969696',
+                            }),
+                            stroke: new ol.style.Stroke({
+                                color: '#fff',
+                                width: 3,
+                            }),
+                            overflow: true, // Allow text to overflow the feature's extent
+                        }),
+                    });
+                },
+            });
+            map.addLayer(GateAndBus);
 
 
             const ScienceHall = new ol.layer.Vector({
@@ -888,27 +948,10 @@ if (navigator.geolocation) {
             const homeButton = document.getElementById('homeButton');
             const eventListButton = document.getElementById('eventListButton');
 
-            // function getWaitingTime(eventName) {
-            //     return firebase.firestore().collection('Waiting').doc(eventName).get()
-            //         .then(doc => {
-            //             if (doc.exists) {
-            //                 const data = doc.data();
-            //                 return `${data.hour}時間 ${data.min}分`;
-            //             } else {
-            //                 return '待ち時間データがありません';
-            //             }
-            //         })
-            //         .catch(error => {
-            //             console.error("Error getting waiting time: ", error);
-            //             return 'エラーが発生しました';
-            //         });
-            // }
-            // 施設ポリゴンをクリックした時の処理
-           
-            // ポリゴンを押した時にホームの内容が表示されないようにする
+         
             map.on('singleclick', function (evt) {
                 const feature = map.forEachFeatureAtPixel(evt.pixel, function (feature, layer) {
-                    if (layer === school || layer === High3 || layer === deepGreenLayer || layer === JuniorHigh  || layer === ScienceHall  || layer === univ ) {
+                    if (layer === school || layer === High3 || layer === deepGreenLayer || layer === JuniorHigh  || layer === ScienceHall  || layer === univ  || layer === GateAndBus ) {
                         return feature;
                     }
                 });
@@ -1274,7 +1317,7 @@ document.addEventListener('DOMContentLoaded', function() {
                             facilityDetails.innerHTML = `
                                 <div style="padding: 20px; padding-bottom: 40px; background-color: #f9f9f9; border-radius: 10px; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);">
                                     <div style="display: flex; align-items: center; margin-bottom: 15px;">
-                                        <img src="img/MapFloor/EventImage/PhotoSpot.jpeg" alt="HalloweenPhotoSpot" style="width: 100px; height: 100px; border-radius: 10px; margin-right: 15px;">
+                                        <img src="img/MapFloor/EventImage/welcom-1.png" alt="HalloweenPhotoSpot" style="width: 100px; height: 100px; border-radius: 10px; margin-right: 15px;">
                                         <div>
                                             <h3 style="color: #333; margin: 0;">HalloweenPhotoSpot</h3>
                                             <p style="color: #555; margin: 0; "><strong>待ち時間:</strong> ${waitingTime}</p>
@@ -1294,20 +1337,20 @@ document.addEventListener('DOMContentLoaded', function() {
 //ここまで瞑想の広場
 
 //                        
-                      case 'ウェルカム！70周年記念ゲート':
+                      case 'ウェルカム10周年記念ゲート':
                             facilityDetails.innerHTML = `
                                 <div style="padding: 20px; padding-bottom: 40px; background-color: #f9f9f9; border-radius: 10px; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);">
                                     <div style="display: flex; align-items: center; margin-bottom: 15px;">
                                         <img src="img/halloween-4585684_1280.jpg" alt="企画F" style="width: 100px; height: 100px; border-radius: 10px; margin-right: 15px;">
                                         <div>
-                                            <h3 style="color: #333; margin: 0;">瞑想の広場</h3>
+                                            <h3 style="color: #333; margin: 0;">ウェルカム！10周年記念ゲート</h3>
                                             <p style="color: #555; margin: 0; "><strong>待ち時間:</strong> ${waitingTime}</p>
                                         </div>
                                     </div>
                                     <p style="color: #555;">正門を入ってすぐに見える、狭山市市政70周年を祝う特別なゲート。フォトスポットとしてもぴったり！思い出に残る写真をここで撮ろう。</p>
                                     <p style="color: #26608c; font-weight: bold; font-size: 120%;"><strong>企画開催場所と時間</strong></p>
                                     <p style="color: #555; "><strong>場所:</strong> 図書館2階</p>
-                                    <p style="color: #555; "><strong>時間:</strong> 11:00 AM - 5:00 PM</p>
+                                    <p style="color: #555; "><strong>時間:</strong> 10:00 AM - 6:00 PM</p>
                                     <button id="backToListButton" style="padding: 10px 20px; background-color: #007bff; color: #fff; border: none; border-radius: 5px; cursor: pointer;">図書館の企画一覧に戻る</button>
                                 </div>
                             `;
