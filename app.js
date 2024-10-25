@@ -1,5 +1,5 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.11.1/firebase-app.js";
-import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.11.1/firebase-firestore.js";
+import { getFirestore, doc, getDoc, query, collection, getDocs, where } from "https://www.gstatic.com/firebasejs/10.11.1/firebase-firestore.js";
 import { facilities  } from "./data/index.js";
 
 // Your web app's Firebase configuration
@@ -59,28 +59,92 @@ const coordinates = [
 
 let currentPinLayer = null;
 
+
+// Function to create a spinner modal
+function createSpinnerModal() {
+    const modal = document.createElement('div');
+    modal.id = 'spinnerModal';
+
+    const spinner = document.createElement('div');
+    spinner.id = 'spinner';
+
+    modal.appendChild(spinner);
+    return modal;
+}
+
+function parseWaitingTime(docSnap) {
+    if (docSnap) {
+        const data = docSnap.data();
+        const hours = data.hour || 0;
+        const minutes = data.min || 0;
+        return `${hours}時間 ${minutes}分`;
+    } else {
+        return '待ち時間の情報がありません。';
+    }
+}
+
+// 待ち時間を取得する関数
+async function getWaitingTime(eventName) {
+    const docRef = doc(db, 'Wating', eventName);
+    return getDoc(docRef).then((docSnap) => {
+        if (docSnap.exists()) {
+            return parseWaitingTime(docSnap);
+        } else {
+            return '待ち時間の情報がありません。';
+        }
+    }).catch((error) => {
+        console.error('エラー:', error);
+        return '待ち時間の取得中にエラーが発生しました。';
+    });
+}
+
+async function getWaitingTimes(eventNames) {
+    const q = query(collection(db, "Wating"), where("__name__", "in", eventNames));
+    return await getDocs(q);
+}
+
 // function to create all events list
-async function _createEventList(facilityId, events) {
-    let newEventList = `
+async function _createEventList(facilityId, events, isAll) {
+    const facilityList = document.createElement('div');
+    facilityList.innerHTML = `
         <h3 style="font-size: 1.8em; color: #2c3e50; margin-bottom: 15px; border-left: 5px solid #2980b9; padding-left: 10px;">${facilityId}の企画一覧</h3>
-        <ul id="eventList" style="${EVENT_LIST_STYLE}"></ul>
-        <button id = "showFloorMapButton_${facilityId}"
-            style = "padding: 10px 20px;
-            background-color: #007bff;
-            color: #fff;
-            border: none;
-            border-radius: 5px;
-            cursor: pointer;
-            margin-top: 15px;" >${facilityId}のフロアマップを表示
-        </button >`;
+        <ul id="eventList" style="${EVENT_LIST_STYLE}"></ul>`;
+
+    const mapButton = document.createElement('button');
+    mapButton.id = `showFloorMapButton_${facilityId}`;
+    mapButton.style = `
+        padding: 10px 20px;
+        background-color: #007bff;
+        color: #fff;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        margin-top: 15px;`;
+
+    mapButton.textContent = 'フロアマップを表示';
+
+    facilityList.appendChild(mapButton);
+
+    // attach map to mapButton
+    createModal(facilityId, mapButton);
+
+    // Show spinner while loading data
+    const spinnerModal = createSpinnerModal();
+    document.body.appendChild(spinnerModal);
 
     // 企画のリストから eventListItem を作成
+    const eventNames = events.map(event => event.id);
+    const waitingDocs = await getWaitingTimes(eventNames);
+
     for (const event of events) {
-        const waitingTime = await getWaitingTime(event.id);
-        newEventList += createEventListItem(event.id, waitingTime, event.img);
+        const waitingTime = parseWaitingTime(waitingDocs.docs.find(doc => doc.id === event.id));
+        facilityList.appendChild(createEventListItem(facilityId, event, waitingTime, isAll));
     }
 
-    return newEventList;
+    // Hide spinner after loading data
+    document.body.removeChild(spinnerModal);
+
+    return facilityList;
 }
 
 // Function to create event list
@@ -88,41 +152,114 @@ async function createEventList(facilityId) {
     const facility = facilities[facilityId];
     let events = facility && facility.events || null;
 
-    if (events !== null) {
-        return _createEventList(facilityId, events);
-    }
+    // Clear the eventList
+    eventList.replaceChildren();
 
-    // TODO: this is bit hacky, but it works for now
-    let newEventList = '';
-    for (const key in facilities) {
-        if (facilities[key].events) {
-            newEventList += await _createEventList(key, facilities[key].events);
+    if (events !== null) {
+        eventList.appendChild(await _createEventList(facilityId, events));
+    } else {
+        // TODO: this is bit hacky, but it works for now
+        // The eventList eventListener catches the clicks to map button, removing for now
+        for (const key in facilities) {
+            if (facilities[key].events) {
+                eventList.appendChild(await _createEventList(key, facilities[key].events, true));
+            }
         }
     }
 
-    return newEventList;
+    eventList.style.display = 'block';
+    facilityDetails.style.display = 'none';
 }
 
 // Function to create event list item
-function createEventListItem(eventName, waitingTime, imageSrc) {
-    return `
-        <li style="list-style: none;">
-            <div style="${EVENT_ITEM_STYLE}">
-                <div style="display: flex; align-items: center;">
-                    <img src="${imageSrc}" alt="${eventName}" width="100" style="${EVENT_IMAGE_STYLE}"/>
-                    <span style="${EVENT_TITLE_STYLE}">${eventName}</span>
-                </div>
-                <span style="${EVENT_WAITING_TIME_STYLE}">待ち時間: ${waitingTime}</span>
+function createEventListItem(facility, event, waitingTime, isAll) {
+    const listItem = document.createElement('li');
+    listItem.style.listStyle = 'none';
+    listItem.innerHTML = `
+        <div style="${EVENT_ITEM_STYLE}">
+            <div style="display: flex; align-items: center;">
+                <img src="${event.img}" alt="${event.id}" width="100" style="${EVENT_IMAGE_STYLE}"/>
+                <span style="${EVENT_TITLE_STYLE}">${event.title}</span>
             </div>
-        </li>`;
+            <span style="${EVENT_WAITING_TIME_STYLE}">待ち時間: ${waitingTime}</span>
+        </div>`;
+
+    listItem.addEventListener('click', async () => {
+        await createEventDetail(facility, event, waitingTime, isAll);
+    });
+
+    return listItem;
+}
+
+async function createEventDetail(facility, event, time, isAll) {
+    const waitingTime = time ? time : await getWaitingTime(event.id);
+    const eventName = event.id;
+
+    // clean up the facilityDetails
+    facilityDetails.replaceChildren();
+    const eventDetail = document.createElement('div');
+    eventDetail.style = `
+        padding: 20px;
+        padding-bottom: 40px;
+        background-color: #f9f9f9;
+        border-radius: 10px;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    `;
+    eventDetail.innerHTML = `
+        <div style="display: flex; align-items: center; margin-bottom: 15px;">
+            <img src="${event.img}" alt="${eventName}" style="width: 100px; height: 100px; border-radius: 10px; margin-right: 15px;">
+            <div>
+                <h3 style="color: #333; margin: 0;">${eventName}</h3>
+                <p style="color: #555; margin: 0; "><strong>待ち時間:</strong> ${waitingTime}</p>
+            </div>
+        </div>
+        <p style="color: #555;">${event.desc}</p>
+        <p style="color: #26608c; font-weight: bold; font-size: 120%;"><strong>企画開催場所と時間</strong></p>
+        <p style="color: #555; "><strong>場所:</strong>${event.location}</p>
+        <p style="color: #555; "><strong>時間:</strong>${event.time}</p>
+    `;
+
+    const backToListButton = document.createElement('button');
+    backToListButton.style = `
+        padding: 10px 20px;
+        background-color: #007bff;
+        color: #fff;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+    `;
+
+    backToListButton.textContent = '企画一覧に戻る';
+    backToListButton.addEventListener('click', async () => {
+        // if isAll, go back to all
+        await createEventList(isAll ? null : facility);
+    });
+
+    // 企画リストを非表示にして、企画詳細を表示
+    eventList.style.display = 'none';
+    facilityDetails.style.display = 'block';
+
+    // 履歴に追加
+    history.pushState({ eventName, facility }, null, `#${eventName}`);
+
+    eventDetail.appendChild(backToListButton);
+    facilityDetails.appendChild(eventDetail);
+
+    bottomSheet.scrollTop = 0;
 }
 
 // Function to create modal
-function createModal(facilityId) {
+function createModal(facilityId, target) {
     const modal = document.createElement('div');
+    const mapButton = target ? target : document.getElementById(`showFloorMapButton_${facilityId}`);
+
+    if (!mapButton) {
+        return;
+    }
+
     modal.style.position = 'fixed';
 
-    document.getElementById(`showFloorMapButton_${facilityId}`).addEventListener('click', function (event) {
+    mapButton.addEventListener('click', function (event) {
         event.stopPropagation(); // イベントのバブリングを停止
 
         // モーダル要素を作成
@@ -280,7 +417,8 @@ function createPin(facilityId) {
 // 企画リストを表示する関数
 async function renderEventListForFacility(facilityId) {
     const facility = facilities[facilityId];
-    eventList.innerHTML = await createEventList(facilityId);
+    eventList.innerHTML = '';
+    await createEventList(facilityId);
 
     // 画面の中心を移動
     const view = map.getView();
@@ -996,651 +1134,6 @@ if (navigator.geolocation) {
             bottomSheet.style.overflowY = 'auto';
             bottomSheet.style.maxHeight = '80vh'; // 最大高さを設定
 
-            // ブラウザのバックボタンで戻った時の処理
-            window.addEventListener('popstate', async (event) => {
-                if (event.state && event.state.facility) {
-                    const facility = event.state.facility;
-                    facilityName.textContent = facility;
-                    await renderEventListForFacility(facility);
-                    bottomSheet.classList.add('expanded');
-                } else {
-                    // 初期状態に戻す処理
-                    facilityName.textContent = '';
-                    facilityDetails.innerHTML = '';
-                    eventList.innerHTML = '';
-                    bottomSheet.classList.remove('expanded');
-                }
-            });
-
-
-// Firebaseから待ち時間データを取得して表示
-// DOMの読み込みが完了してから実行する
-document.addEventListener('DOMContentLoaded', function() {
-    // DOM要素の取得
-    const eventList = document.getElementById('eventList');
-    const facilityDetails = document.getElementById('facilityDetails');
-    
-    // 待ち時間を取得する関数
-    function getWaitingTime(eventName) {
-        const docRef = doc(db, 'Wating', eventName);
-        return getDoc(docRef).then((docSnap) => {
-            if (docSnap.exists()) {
-                const data = docSnap.data();
-                const hours = data.hour || 0;
-                const minutes = data.min || 0;
-                return `${hours}時間 ${minutes}分`;
-            } else {
-                return '待ち時間の情報がありません。';
-            }
-        }).catch((error) => {
-            console.error('エラー:', error);
-            return '待ち時間の取得中にエラーが発生しました。';
-        });
-    }
-
-    // イベントリストのクリックイベントの処理
-    eventList.addEventListener('click', function (event) {
-        const clickedItem = event.target.closest('div');
-        
-        if (clickedItem) {
-            // 企画名を取得
-            const eventName = clickedItem.querySelector('span').textContent;
-
-            // Firestoreから待ち時間を取得してから詳細を表示
-            getWaitingTime(eventName).then(waitingTime => {
-                switch (eventName) {
-
-                     //ここから高校棟
-                     //ここから高校棟
-
-
-                    case '一番怖いtiktokコンテスト・コスチュームコンテスト特設会場':
-                        facilityDetails.innerHTML = `
-                            <div style="padding: 20px; padding-bottom: 40px; background-color: #f9f9f9; border-radius: 10px; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);">
-                                <div style="display: flex; align-items: center; margin-bottom: 15px;">
-                                    <img src="img/MapFloor/EventImage/TickTock.jpeg" alt="一番怖いtiktokコンテスト・コスチュームコンテスト特設会場" style="width: 100px; height: 100px; border-radius: 10px; margin-right: 15px;">
-                                    <div>
-                                        <h3 style="color: #333; margin: 0;">一番怖いtiktokコンテスト・コスチュームコンテスト特設会場</h3>
-                                        <p style="color: #555; margin: 0; "><strong>待ち時間:</strong> ${waitingTime}</p>
-                                    </div>
-                                </div>
-                                <p style="color: #555;">一番怖いtiktokコンテスト、コスチュームコンテストの特設会場です！みなさんに事前に応募していただいた作品の展示や、優秀投稿者の方へのプレゼント
-                                贈呈などを行います！作品の贈呈は27日の14時から15時で行います。絵をかけるスペースも用意していますので、26日全日27日は12時までは
-                                コスチュームコンテストへの応募が可能です。展示は両日とも11時から17時で行いますので、お時間のある方は素晴らしい作品を見に来てください！</p>
-                                <p style="color: #26608c; font-weight: bold; font-size: 120%;"><strong>企画開催場所と時間</strong></p>
-                                <p style="color: #555; "><strong>場所:</strong> 高校棟2階　214教室</p>
-                                <p style="color: #555; "><strong>時間:</strong> 10:00 AM - 4:00 PM</p>
-                                <button id="backToListButton" style="padding: 10px 20px; background-color: #007bff; color: #fff; border: none; border-radius: 5px; cursor: pointer;">高校棟の企画一覧に戻る</button>
-                            </div>
-                        `;
-                        break;
-                    case 'ふわふわキュートなモールドール':
-                        facilityDetails.innerHTML = `
-                            <div style="padding: 20px; padding-bottom: 40px; background-color: #f9f9f9; border-radius: 10px; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);">
-                                <div style="display: flex; align-items: center; margin-bottom: 15px;">
-                                    <img src="img/MapFloor/EventImage/MockDoll.jpeg" alt="ふわふわキュートなモールドール" style="width: 100px; height: 100px; border-radius: 10px; margin-right: 15px;">
-                                    <div>
-                                        <h3 style="color: #333; margin: 0;">ふわふわキュートなモールドール: キッズエリアトーキョー</h3>
-                                        <p style="color: #555; margin: 0; "><strong>待ち時間:</strong> ${waitingTime}</p>
-                                    </div>
-                                </div>
-                                <p style="color: #555;">韓国発のかわいいモールアートが大集合！ このワークショップでは、あなたの手で愛らしいモールドールを作成します。ふわふわのモールを使って、オリジナルのモールドールをかわいくデコろう！ ハロウィンデコもできますよ！</p>
-                                <p style="color: #26608c; font-weight: bold; font-size: 120%;"><strong>企画開催場所と時間</strong></p>
-                                <p style="color: #555; "><strong>場所:</strong> 高校棟 215教室</p>
-                                <p style="color: #555; "><strong>時間:</strong> 12:00 AM - 6:00 PM</p>
-                                <button id="backToListButton" style="padding: 10px 20px; background-color: #007bff; color: #fff; border: none; border-radius: 5px; cursor: pointer;">高校棟の企画一覧に戻る</button>
-                            </div>
-                        `;
-                        break;
-                    case '合同会社VALO(バロ)':
-                        facilityDetails.innerHTML = `
-                            <div style="padding: 20px; padding-bottom: 40px; background-color: #f9f9f9; border-radius: 10px; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);">
-                                <div style="display: flex; align-items: center; margin-bottom: 15px;">
-                                    <img src="img/halloween-4585684_1280.jpg" alt="合同会社VALO(パロ)" style="width: 100px; height: 100px; border-radius: 10px; margin-right: 15px;">
-                                    <div>
-                                        <h3 style="color: #333; margin: 0;">合同会社VALO(パロ)</h3>
-                                        <p style="color: #555; margin: 0; "><strong>待ち時間:</strong> ${waitingTime}</p>
-                                    </div>
-                                </div>
-                                <p style="color: #555;">フォトフレ－ムつくり</p>
-                                <p style="color: #26608c; font-weight: bold; font-size: 120%;"><strong>企画開催場所と時間</strong></p>
-                                <p style="color: #555; "><strong>場所:</strong> 高校棟2階 216教室</p>
-                                <p style="color: #555; "><strong>時間:</strong> 10:00 AM - 4:00 PM</p>
-                                <button id="backToListButton" style="padding: 10px 20px; background-color: #007bff; color: #fff; border: none; border-radius: 5px; cursor: pointer;">高校棟の企画一覧に戻る</button>
-                            </div>
-                        `;
-                        break;
-                        case '中国の観光地を知って楽しむWORKSHOP':
-                        facilityDetails.innerHTML = `
-                            <div style="padding: 20px; padding-bottom: 40px; background-color: #f9f9f9; border-radius: 10px; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);">
-                                <div style="display: flex; align-items: center; margin-bottom: 15px;">
-                                    <img src="img/MapFloor/EventImage/China.jpeg" alt="中国の観光地を知って楽しむWORKSHOP" style="width: 100px; height: 100px; border-radius: 10px; margin-right: 15px;">
-                                    <div>
-                                        <h3 style="color: #333; margin: 0;">中国の観光地を知って楽しむWORKSHOP</h3>
-                                        <p style="color: #555; margin: 0; "><strong>待ち時間:</strong> ${waitingTime}</p>
-                                    </div>
-                                </div>
-                                <p style="color: #555;">このイベントでは、中国の観光情報を無料で配布するエリアや、白いパンダを色付けする文化体験があります。
-                                さらに、パンダ関連のグッズが当たるガラガラ抽選会や、中国の世界遺産についてのパネル展示も行われます。また、シャンシャンの等身大パネルでの写真撮影スポットも用意されており、
-                                参加者は楽しみながら中国の文化を学ぶことができる内容になっています。</p>
-                                <p style="color: #26608c; font-weight: bold; font-size: 120%;"><strong>企画開催場所と時間</strong></p>
-                                <p style="color: #555; "><strong>場所:</strong> 高校棟2階 217教室</p>
-                                <p style="color: #555; "><strong>時間:</strong> 12:00 AM - 6:00 PM</p>
-                                <button id="backToListButton" style="padding: 10px 20px; background-color: #007bff; color: #fff; border: none; border-radius: 5px; cursor: pointer;">高校棟の企画一覧に戻る</button>
-                            </div>
-                        `;
-                        break;
-                        case '革のキーホルダー＆アクセ作り':
-                            facilityDetails.innerHTML = `
-                                <div style="padding: 20px; padding-bottom: 40px; background-color: #f9f9f9; border-radius: 10px; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);">
-                                    <div style="display: flex; align-items: center; margin-bottom: 15px;">
-                                        <img src="img/MapFloor/EventImage/KawaKihoruda.jpeg" alt="革のキーホルダー＆アクセ作り" style="width: 100px; height: 100px; border-radius: 10px; margin-right: 15px;">
-                                        <div>
-                                            <h3 style="color: #333; margin: 0;">革のキーホルダー＆アクセ作り</h3>
-                                            <p style="color: #555; margin: 0; "><strong>待ち時間:</strong> ${waitingTime}</p>
-                                        </div>
-                                    </div>
-                                    <p style="color: #555;">親子で参加OK!!　お父さん・お母さんと一緒に、オリジナルキーホルダーやイヤリング、ピアスづくりができます。<br>
-                                    内緒で作成して、家族のプレゼントにもGOODです♪<br>当体験では、キーホルダー作りを600円、イヤリングまたはピアス作りを1000円で提供しています。対象年齢は小学生以上で、未就学児の方は保護者と一緒に参加していただく必要があります。体験の所要時間は約30分です。ぜひお気軽にご参加ください！</p>
-                                    <p style="color: #26608c; font-weight: bold; font-size: 120%;"><strong>企画開催場所と時間</strong></p>
-                                    <p style="color: #555; "><strong>場所:</strong> 高校棟2階 217教室</p>
-                                    <p style="color: #555; "><strong>時間:</strong> 12:00 AM - 6:00 PM</p>
-                                    <button id="backToListButton" style="padding: 10px 20px; background-color: #007bff; color: #fff; border: none; border-radius: 5px; cursor: pointer;">高校棟の企画一覧に戻る</button>
-                                </div>
-                            `;
-                            break;
-
-                            case 'able! FACTORY　就労継続支援B型事務所: アクセサリー作り':
-                            facilityDetails.innerHTML = `
-                                <div style="padding: 20px; padding-bottom: 40px; background-color: #f9f9f9; border-radius: 10px; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);">
-                                    <div style="display: flex; align-items: center; margin-bottom: 15px;">
-                                        <img src="img/MapFloor/EventImage/100yenAkusesari.jpeg" alt="able! FACTORY　就労継続支援B型事務所: アクセサリー作り" style="width: 100px; height: 100px; border-radius: 10px; margin-right: 15px;">
-                                        <div>
-                                            <h3 style="color: #333; margin: 0;">able! FACTORY　就労継続支援B型事務所: アクセサリー作り</h3>
-                                            <p style="color: #555; margin: 0; "><strong>待ち時間:</strong> ${waitingTime}</p>
-                                        </div>
-                                    </div>
-                                    <p style="color: #555;">100円で作れるアクセサリー!!当日申し込みでも参加可能です！　介護相談も承っております！ぜひお越しください！！<br>費用は100円だけです！</p>
-                                    <p style="color: #26608c; font-weight: bold; font-size: 120%;"><strong>企画開催場所と時間</strong></p>
-                                    <p style="color: #555; "><strong>場所:</strong> 高校棟2階 217教室</p>
-                                    <p style="color: #555; "><strong>時間:</strong> 10:00 AM - 3:00 PM</p>
-                                    <button id="backToListButton" style="padding: 10px 20px; background-color: #007bff; color: #fff; border: none; border-radius: 5px; cursor: pointer;">高校棟の企画一覧に戻る</button>
-                                </div>
-                            `;
-                            break;
-                        
-                        case '楽しくハロウィングッズを作ろう♬':
-                            facilityDetails.innerHTML = `
-                                <div style="padding: 20px; padding-bottom: 40px; background-color: #f9f9f9; border-radius: 10px; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);">
-                                    <div style="display: flex; align-items: center; margin-bottom: 15px;">
-                                        <img src="img/MapFloor/EventImage/Pupkin.jpeg" alt="NISHIMURA TAKUさん" style="width: 100px; height: 100px; border-radius: 10px; margin-right: 15px;">
-                                        <div>
-                                            <h3 style="color: #333; margin: 0;">NISHIMURA TAKUさん</h3>
-                                            <p style="color: #555; margin: 0; "><strong>待ち時間:</strong> ${waitingTime}</p>
-                                        </div>
-                                    </div>
-                                    <p style="color: #555;">「ハロウィン工房 by TAKU NISHIMURA」では、楽しくハロウィングッズを作るワークショップを開催しています!<br>
-                                    お父さんやお母さんと一緒に、コウモリマスクやパンプキンステッキを作りましょう！さらに、アートバルーンも楽しめる内容です。<br>
-                                    費用は500円で、対象年齢は小学生以上から大人までとなっており、未就学児の方は保護者と一緒に参加していただく必要があります。体験時間は20分です。<br>
-                                    ぜひこの機会にご参加ください！</p>
-                                    <p style="color: #26608c; font-weight: bold; font-size: 120%;"><strong>企画開催場所と時間</strong></p>
-                                    <p style="color: #555; "><strong>場所:</strong> 高校棟2階 218教室</p>
-                                    <p style="color: #555; "><strong>時間:</strong> 12:00 AM - 6:00 PM</p>
-                                    <button id="backToListButton" style="padding: 10px 20px; background-color: #007bff; color: #fff; border: none; border-radius: 5px; cursor: pointer;">高校棟の企画一覧に戻る</button>
-                                </div>
-                            `;
-                            break;
-                            case 'コドラボ WONDER KIDS LABO WORKSHOP：ひかるクラゲのLEDランタン':
-                                facilityDetails.innerHTML = `
-                                    <div style="padding: 20px; padding-bottom: 40px; background-color: #f9f9f9; border-radius: 10px; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);">
-                                        <div style="display: flex; align-items: center; margin-bottom: 15px;">
-                                            <img src="img/MapFloor/EventImage/Kurage.jpeg" alt="コドラボ WONDER KIDS LABO WORKSHOP：ひかるクラゲのLEDランタン" style="width: 100px; height: 100px; border-radius: 10px; margin-right: 15px;">
-                                            <div>
-                                                <h3 style="color: #333; margin: 0;">コドラボ WONDER KIDS LABO WORKSHOP：ひかるクラゲのLEDランタン</h3>
-                                                <p style="color: #555; margin: 0; "><strong>待ち時間:</strong> ${waitingTime}</p>
-                                            </div>
-                                        </div>
-                                        <p style="color: #555;"> 海をふわふわ泳ぐクラゲのLEDランタンをつくろう！<br> カラフルなライトが、まるで海の底から浮かび上がるクラゲのように、幻想的な雰囲気を演出します。<br> 完成したランタンは、お部屋を彩る素敵なインテリアとしても大活躍♬</p>
-                                        <p style="color: #26608c; font-weight: bold; font-size: 120%;"><strong>企画開催場所と時間</strong></p>
-                                        <p style="color: #555; "><strong>場所:</strong> 高校棟 215</p>
-                                        <p style="color: #555; "><strong>時間:</strong> 12:00 AM - 5:00 PM</p>
-                                        <button id="backToListButton" style="padding: 10px 20px; background-color: #007bff; color: #fff; border: none; border-radius: 5px; cursor: pointer;">高校棟の企画一覧に戻る</button>
-                                    </div>
-                                `;
-                                break;
-                                //ここから、高校棟3階
-                                case 'ポケモンカードバトル1':
-                                facilityDetails.innerHTML = `
-                                    <div style="padding: 20px; padding-bottom: 40px; background-color: #f9f9f9; border-radius: 10px; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);">
-                                        <div style="display: flex; align-items: center; margin-bottom: 15px;">
-                                            <img src="img/MapFloor/EventImage/Pokeka.jpeg" alt="ポケモンカードバトル" style="width: 100px; height: 100px; border-radius: 10px; margin-right: 15px;">
-                                            <div>
-                                                <h3 style="color: #333; margin: 0;">ポケモンカードバトル</h3>
-                                                <p style="color: #555; margin: 0; "><strong>待ち時間:</strong> ${waitingTime}</p>
-                                            </div>
-                                        </div>
-                                        <p style="color: #555;"> トーナメント大会では、運営が用意したデッキを使ってトーナメント形式で対戦します。デッキやトーナメントの組み合わせは当日抽選で決まります。優勝目指して勝ち進め！高校棟、3階の317教室へお越しください！</p>
-                                        <p style="color: #26608c; font-weight: bold; font-size: 120%;"><strong>企画開催場所と時間</strong></p>
-                                        <p style="color: #555; "><strong>場所:</strong> 高校棟 317教室</p>
-                                        <p style="color: #555; "><strong>時間:</strong> 11:00 AM - 6:00 PM</p>
-                                        <button id="backToListButton" style="padding: 10px 20px; background-color: #007bff; color: #fff; border: none; border-radius: 5px; cursor: pointer;">高校棟の企画一覧に戻る</button>
-                                    </div>
-                                `;
-                                break;
-                                case 'ポケモン!フリー対戦':
-                                    facilityDetails.innerHTML = `
-                                        <div style="padding: 20px; padding-bottom: 40px; background-color: #f9f9f9; border-radius: 10px; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);">
-                                            <div style="display: flex; align-items: center; margin-bottom: 15px;">
-                                                <img src="img/MapFloor/EventImage/Pokeka.jpeg" alt="フリー対戦スペース" style="width: 100px; height: 100px; border-radius: 10px; margin-right: 15px;">
-                                                <div>
-                                                    <h3 style="color: #333; margin: 0;">フリー対戦スペース</h3>
-                                                    <p style="color: #555; margin: 0; "><strong>待ち時間:</strong> ${waitingTime}</p>
-                                                </div>
-                                            </div>
-                                            <p style="color: #555;"> ポケモンカードでバトルだ！フリー対戦スペースがあります！フリー対戦スペースでは、開催期間中に自由に対戦を楽しむことができます。ルールに特別な制限はなく、リラックスしてプレイできるのが特徴です。
-                                            高校棟、3階の318教室へお越しください！</p>
-                                            <p style="color: #555;"> 注意: ポケモンカードバトルは、317教室へお越しください。</p>
-
-                                            <p style="color: #26608c; font-weight: bold; font-size: 120%;"><strong>企画開催場所と時間</strong></p>
-                                            <p style="color: #555; "><strong>場所:</strong> 高校棟 318教室</p>
-                                            <p style="color: #555; "><strong>時間:</strong> 11:00 AM - 5:00 PM</p>
-                                            <button id="backToListButton" style="padding: 10px 20px; background-color: #007bff; color: #fff; border: none; border-radius: 5px; cursor: pointer;">高校棟の企画一覧に戻る</button>
-                                        </div>
-                                    `;
-                                    break;
-
-                                //↑↑↑↑ここまで高校棟↑
-// 
-// 
-// 
-//                                 
-//                                 
-                              //ここから大学
-                              case 'みんなで蘇らせるお化けの街: ロゴ・怖いアニメキャラクターコンテスト':
-                                facilityDetails.innerHTML = `
-                                    <div style="padding: 20px; padding-bottom: 40px; background-color: #f9f9f9; border-radius: 10px; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);">
-                                        <div style="display: flex; align-items: center; margin-bottom: 15px;">
-                                            <img src="img/MapFloor/EventImage/logoContest.png" alt="みんなで蘇らせるお化けの街" style="width: 100px; height: 100px; border-radius: 10px; margin-right: 15px;">
-                                            <div>
-                                                <h3 style="color: #333; margin: 0;">みんなで蘇らせるお化けの街</h3>
-                                                <p style="color: #555; margin: 0; "><strong>待ち時間:</strong> ${waitingTime}</p>
-                                            </div>
-                                        </div>
-                                        <p style="color: #555;">Bunri Halloween Character & logo Contest 2024
-                                        ~みんなで蘇らせるお化けの街~ <br>
-                                        presented by デジタルクリエイト部</p>
-                                        <p style="color: #555;">AIを使ってキャラクターやロゴを制作しよう！初心者でもデジタルクリエイト部部員が丁寧に教えます！
-                                        作成したキャラクターが動き出すかも！</p>
-                                        <p style="color: #26608c; font-weight: bold; font-size: 120%;"><strong>企画開催場所と時間</strong></p>
-                                        <p style="color: #555; "><strong>場所:</strong> 大学棟　101教室</p>
-                                        <p style="color: #555; "><strong>時間:</strong> 10:00 AM - 6:00 PM</p>
-                                        <button id="backToListButton" style="padding: 10px 20px; background-color: #007bff; color: #fff; border: none; border-radius: 5px; cursor: pointer;">大学棟の企画一覧に戻る</button>
-                                    </div>
-                                `;
-                                break;
-                              //ここまで大学
-//ここから躍動館
-                            case 'HONDA　スポーツカー展示':
-                                facilityDetails.innerHTML = `
-                                    <div style="padding: 20px; padding-bottom: 40px; background-color: #f9f9f9; border-radius: 10px; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);">
-                                        <div style="display: flex; align-items: center; margin-bottom: 15px;">
-                                            <img src="img/MapFloor/EventImage/Honda.jpeg" alt="HONDA　スポーツカー展示" style="width: 100px; height: 100px; border-radius: 10px; margin-right: 15px;">
-                                            <div>
-                                                <h3 style="color: #333; margin: 0;">HONDA　スポーツカー展示</h3>
-                                                <p style="color: #555; margin: 0; "><strong>待ち時間:</strong> ${waitingTime}</p>
-                                            </div>
-                                        </div>
-                                        <p style="color: #555;">10/26・27（土日）10：00〜18:00　特設ブースをご用意！新車・中古車販売・WHILL 展示・お子様向けお菓子の提供を行います。<br>埼玉西HONDA</p>
-                                        <p style="color: #26608c; font-weight: bold; font-size: 120%;"><strong>企画開催場所と時間</strong></p>
-                                        <p style="color: #555; "><strong>場所:</strong> 躍動館前広場</p>
-                                        <p style="color: #555; "><strong>時間:</strong> 10:00 AM - 6:00 PM</p>
-                                        <button id="backToListButton" style="padding: 10px 20px; background-color: #007bff; color: #fff; border: none; border-radius: 5px; cursor: pointer;">躍動館の企画一覧に戻る</button>
-                                    </div>
-                                `;
-                                break;
-//ここまで躍動館
-
-//                               
-
-// Haunted Shooting Party
-//                               
-
-                      //ここから、サイエンスホール
-                      case 'Haunted Shooting Party':
-                        facilityDetails.innerHTML = `
-                            <div style="padding: 20px; padding-bottom: 40px; background-color: #f9f9f9; border-radius: 10px; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);">
-                                <div style="display: flex; align-items: center; margin-bottom: 15px;">
-                                    <img src="img/MapFloor/EventImage/DaigakuLogo.png" alt="Haunted Shooting Party" style="width: 100px; height: 100px; border-radius: 10px; margin-right: 15px;">
-                                    <div>
-                                        <h3 style="color: #333; margin: 0;">Haunted Shooting Party</h3>
-                                        <p style="color: #555; margin: 0; "><strong>待ち時間:</strong> ${waitingTime}</p>
-                                    </div>
-                                </div>
-                                <p style="color: #555;">正門を入ってすぐに見える、狭山市市政70周年を祝う特別なゲート。フォトスポットとしてもぴったり！思い出に残る写真をここで撮ろう。</p>
-                                <p style="color: #26608c; font-weight: bold; font-size: 120%;"><strong>企画開催場所と時間</strong></p>
-                                <p style="color: #555; "><strong>場所:</strong> サイエンスホール</p>
-                                <p style="color: #555; "><strong>時間:</strong> 11:00 AM - 5:00 PM</p>
-                                <button id="backToListButton" style="padding: 10px 20px; background-color: #007bff; color: #fff; border: none; border-radius: 5px; cursor: pointer;">サイエンスホールの企画一覧に戻る</button>
-                            </div>
-                        `;
-                        break;
-                      //ここまで、サイエンスホール
-//                               
-//瞑想の広場
-                        case 'HalloweenPhotoSpot':
-                            facilityDetails.innerHTML = `
-                                <div style="padding: 20px; padding-bottom: 40px; background-color: #f9f9f9; border-radius: 10px; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);">
-                                    <div style="display: flex; align-items: center; margin-bottom: 15px;">
-                                        <img src="img/MapFloor/EventImage/welcom-1.png" alt="HalloweenPhotoSpot" style="width: 100px; height: 100px; border-radius: 10px; margin-right: 15px;">
-                                        <div>
-                                            <h3 style="color: #333; margin: 0;">HalloweenPhotoSpot</h3>
-                                            <p style="color: #555; margin: 0; "><strong>待ち時間:</strong> ${waitingTime}</p>
-                                        </div>
-                                    </div>
-                                    <p style="color: #555;">Hospitality Halloweenは一部狭山市との協働事業のイベントがあり、メインフォトスポットには<br>
-                                    狭山市制施行70周年記念・文理佐藤学園60周年記念・Hospitality Halloween実行委員会のロゴが入っています。<br>
-                                    フォトスポット(映えスポット)で記念撮影をしてハロウィンの思い出を作りましょう！</p>
-                                    <p style="color: #26608c; font-weight: bold; font-size: 120%;"><strong>企画開催場所と時間</strong></p>
-                                    <p style="color: #555; "><strong>場所:</strong> 瞑想の広場</p>
-                                    <p style="color: #555; "><strong>時間:</strong> 10:00 AM - 6:00 PM</p>
-                                    <button id="backToListButton" style="padding: 10px 20px; background-color: #007bff; color: #fff; border: none; border-radius: 5px; cursor: pointer;">瞑想の広場の企画一覧に戻る</button>
-                                </div>
-                            `;
-                            break;
-
-//ここまで瞑想の広場
-
-//                        
-                      case 'ウェルカム10周年記念ゲート':
-                            facilityDetails.innerHTML = `
-                                <div style="padding: 20px; padding-bottom: 40px; background-color: #f9f9f9; border-radius: 10px; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);">
-                                    <div style="display: flex; align-items: center; margin-bottom: 15px;">
-                                        <img src="img/halloween-4585684_1280.jpg" alt="企画F" style="width: 100px; height: 100px; border-radius: 10px; margin-right: 15px;">
-                                        <div>
-                                            <h3 style="color: #333; margin: 0;">ウェルカム！10周年記念ゲート</h3>
-                                            <p style="color: #555; margin: 0; "><strong>待ち時間:</strong> ${waitingTime}</p>
-                                        </div>
-                                    </div>
-                                    <p style="color: #555;">正門を入ってすぐに見える、狭山市市政70周年を祝う特別なゲート。フォトスポットとしてもぴったり！思い出に残る写真をここで撮ろう。</p>
-                                    <p style="color: #26608c; font-weight: bold; font-size: 120%;"><strong>企画開催場所と時間</strong></p>
-                                    <p style="color: #555; "><strong>場所:</strong> 図書館2階</p>
-                                    <p style="color: #555; "><strong>時間:</strong> 10:00 AM - 6:00 PM</p>
-                                    <button id="backToListButton" style="padding: 10px 20px; background-color: #007bff; color: #fff; border: none; border-radius: 5px; cursor: pointer;">図書館の企画一覧に戻る</button>
-                                </div>
-                            `;
-                            break;
-
-// 西武文理バス停　　　企画一覧　　ここから
-                            case 'カボチャ提灯のバス停':
-                                facilityDetails.innerHTML = `
-                                    <div style="padding: 20px; padding-bottom: 40px; background-color: #f9f9f9; border-radius: 10px; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);">
-                                        <div style="display: flex; align-items: center; margin-bottom: 15px;">
-                                            <img src="img/halloween-4585684_1280.jpg" alt="カボチャ提灯のバス停" style="width: 100px; height: 100px; border-radius: 10px; margin-right: 15px;">
-                                            <div>
-                                                <h3 style="color: #333; margin: 0;">西武文理バス停</h3>
-                                                <p style="color: #555; margin: 0; "><strong>待ち時間:</strong> ${waitingTime}</p>
-                                            </div>
-                                        </div>
-                                        <p style="color: #555;">バス停にはたくさんのカボチャ提灯がずらり！ハロウィン気分満点のディスプレイがあなたをお出迎え。ユニークなカボチャと一緒に記念撮影を楽しもう。</p>
-                                        <p style="color: #26608c; font-weight: bold; font-size: 120%;"><strong>企画開催場所と時間</strong></p>
-                                        <p style="color: #555; "><strong>場所:</strong> 西武文理バス停</p>
-                                        <p style="color: #555; "><strong>時間:</strong> 10:00 AM - 6:00 PM</p>
-                                        <button id="backToListButton" style="padding: 10px 20px; background-color: #007bff; color: #fff; border: none; border-radius: 5px; cursor: pointer;">バス停の企画一覧に戻る</button>
-                                    </div>
-                                `;
-                                break;
-                                case 'ハロウィンキッチンカーフォトスポット':
-                                    facilityDetails.innerHTML = `
-                                        <div style="padding: 20px; padding-bottom: 40px; background-color: #f9f9f9; border-radius: 10px; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);">
-                                            <div style="display: flex; align-items: center; margin-bottom: 15px;">
-                                                <img src="img/halloween-4585684_1280.jpg" alt="企画F" style="width: 100px; height: 100px; border-radius: 10px; margin-right: 15px;">
-                                                <div>
-                                                    <h3 style="color: #333; margin: 0;">中学棟中庭</h3>
-                                                    <p style="color: #555; margin: 0; "><strong>待ち時間:</strong> ${waitingTime}</p>
-                                                </div>
-                                            </div>
-                                            <p style="color: #555;"> キッチンカーの近くには煌びやかなフォトスポットが登場。ハロウィンの雰囲気に浸りながら、映える一枚をここでゲットしよう！</p>
-                                            <p style="color: #26608c; font-weight: bold; font-size: 120%;"><strong>企画開催場所と時間</strong></p>
-                                            <p style="color: #555; "><strong>場所:</strong> 図書館2階</p>
-                                            <p style="color: #555; "><strong>時間:</strong> 11:00 AM - 5:00 PM</p>
-                                            <button id="backToListButton" style="padding: 10px 20px; background-color: #007bff; color: #fff; border: none; border-radius: 5px; cursor: pointer;">図書館の企画一覧に戻る</button>
-                                        </div>
-                                    `;
-                                    break;
-                                    case '幽霊のいる人工芝グラウンド':
-                                        facilityDetails.innerHTML = `
-                                            <div style="padding: 20px; padding-bottom: 40px; background-color: #f9f9f9; border-radius: 10px; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);">
-                                                <div style="display: flex; align-items: center; margin-bottom: 15px;">
-                                                    <img src="img/halloween-4585684_1280.jpg" alt="企画F" style="width: 100px; height: 100px; border-radius: 10px; margin-right: 15px;">
-                                                    <div>
-                                                        <h3 style="color: #333; margin: 0;">総合グラウンド</h3>
-                                                        <p style="color: #555; margin: 0; "><strong>待ち時間:</strong> ${waitingTime}</p>
-                                                    </div>
-                                                </div>
-                                                <p style="color: #555;"> ここは立ち入り禁止！人工芝グラウンドには幽霊が出没中とのウワサも…。ハロウィンならではのゾクゾク体験をお楽しみください。</p>
-                                                <p style="color: #26608c; font-weight: bold; font-size: 120%;"><strong>企画開催場所と時間</strong></p>
-                                                <p style="color: #555; "><strong>場所:</strong> 図書館2階</p>
-                                                <p style="color: #555; "><strong>時間:</strong> 11:00 AM - 5:00 PM</p>
-                                                <button id="backToListButton" style="padding: 10px 20px; background-color: #007bff; color: #fff; border: none; border-radius: 5px; cursor: pointer;">図書館の企画一覧に戻る</button>
-                                            </div>
-                                        `;
-                                        break;
-                                        case 'オレンジに染まるハロウィンステージ':
-                                        facilityDetails.innerHTML = `
-                                            <div style="padding: 20px; padding-bottom: 40px; background-color: #f9f9f9; border-radius: 10px; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);">
-                                                <div style="display: flex; align-items: center; margin-bottom: 15px;">
-                                                    <img src="img/halloween-4585684_1280.jpg" alt="企画F" style="width: 100px; height: 100px; border-radius: 10px; margin-right: 15px;">
-                                                    <div>
-                                                        <h3 style="color: #333; margin: 0;">高校棟中庭</h3>
-                                                        <p style="color: #555; margin: 0; "><strong>待ち時間:</strong> ${waitingTime}</p>
-                                                    </div>
-                                                </div>
-                                                <p style="color: #555;"> 高校中庭のステージ広場はハロウィンパーティー会場！オレンジ色に飾られたパーティーにみんなで参加して、一緒に楽しもう！</p>
-                                                <p style="color: #26608c; font-weight: bold; font-size: 120%;"><strong>企画開催場所と時間</strong></p>
-                                                <p style="color: #555; "><strong>場所:</strong> 図書館2階</p>
-                                                <p style="color: #555; "><strong>時間:</strong> 11:00 AM - 5:00 PM</p>
-                                                <button id="backToListButton" style="padding: 10px 20px; background-color: #007bff; color: #fff; border: none; border-radius: 5px; cursor: pointer;">図書館の企画一覧に戻る</button>
-                                            </div>
-                                        `;
-                                        break;
-
-                                        //ここから中学棟
-                                        case 'AIクッキング':
-                                        facilityDetails.innerHTML = `
-                                            <div style="padding: 20px; padding-bottom: 40px; background-color: #f9f9f9; border-radius: 10px; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);">
-                                                <div style="display: flex; align-items: center; margin-bottom: 15px;">
-                                                    <img src="img/MapFloor/EventImage/AI Cooking.jpeg" alt="AIクッキング" style="width: 100px; height: 100px; border-radius: 10px; margin-right: 15px;">
-                                                    <div>
-                                                        <h3 style="color: #333; margin: 0;">AIクッキング</h3>
-                                                        <p style="color: #555; margin: 0; "><strong>待ち時間:</strong> ${waitingTime}</p>
-                                                    </div>
-                                                </div>
-                                                <p style="color: #555;"> 用意された材料を元に、「AI」がハロウィンテーマに基づいたレシピやデザインを提案します。参加者は、「AI」の技術に触れながら、クリエイティブなお菓子作りを体験♪Cookingの最後には、作品の展示と試食会を実施します！</p>
-                                                <p style="color: #26608c; font-weight: bold; font-size: 120%;"><strong>企画開催場所と時間</strong></p>
-                                                <p style="color: #555; "><strong>場所:</strong> 中学棟</p>
-                                                <p style="color: #555; "><strong>※予約が必要です。(締切済み)</strong>詳細は <a href="https://sites.google.com/bunri-s.ed.jp/bunri-hospitality-halloween/hospitalityhalloween/ai-cooking?authuser=0" target="_blank" style="color: #007bff;">こちらから(外部)</a></p>
-                                                <button id="backToListButton" style="padding: 10px 20px; background-color: #007bff; color: #fff; border: none; border-radius: 5px; cursor: pointer;">中学棟の企画一覧に戻る</button>
-                                            </div>
-                                        `;
-                                        break;
-
-                                        //ここまで中学棟
-                                       
-                    default:
-                        facilityDetails.innerHTML = `<p>企画の詳細情報が見つかりません。</p>`;
-                }
-
-                // 企画リストを非表示にして、企画詳細を表示
-                eventList.style.display = 'none';
-                facilityDetails.style.display = 'block';
-
-                // 履歴に追加
-                history.pushState({ eventName: eventName }, null, `#${eventName}`);
-            });
-        }
-    });
-
-    // ブラウザのバックボタンで戻った時の処理
-    window.addEventListener('popstate', function (event) {
-        if (event.state && event.state.eventName) {
-            const eventName = event.state.eventName;
-            getWaitingTime(eventName).then(waitingTime => {
-                switch (eventName) {
-                    case '企画A':
-                        facilityDetails.innerHTML = `
-                            <div style="padding: 20px; padding-bottom: 40px; background-color: #f9f9f9; border-radius: 10px; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);">
-                                <div style="display: flex; align-items: center; margin-bottom: 15px;">
-                                    <img src="img/halloween-4585684_1280.jpg" alt="企画A" style="width: 100px; height: 100px; border-radius: 10px; margin-right: 15px;">
-                                    <div>
-                                        <h3 style="color: #333; margin: 0;">企画A</h3>
-                                        <p style="color: #555; margin: 0; "><strong>待ち時間:</strong> ${waitingTime}</p>
-                                    </div>
-                                </div>
-                                <p style="color: #555;">これは高校棟の企画Aの詳細です。面白いアクティビティがあります！</p>
-                                <p style="color: #26608c; font-weight: bold; font-size: 120%;"><strong>企画開催場所と時間</strong></p>
-                                <p style="color: #555; "><strong>場所:</strong> 高校棟1階</p>
-                                <p style="color: #555; "><strong>時間:</strong> 10:00 AM - 4:00 PM</p>
-                                <button id="backToListButton" style="padding: 10px 20px; background-color: #007bff; color: #fff; border: none; border-radius: 5px; cursor: pointer;">高校棟の企画一覧に戻る</button>
-                            </div>
-                        `;
-                        break;
-                    case '企画B':
-                        facilityDetails.innerHTML = `
-                            <div style="padding: 20px; padding-bottom: 40px; background-color: #f9f9f9; border-radius: 10px; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);">
-                                <div style="display: flex; align-items: center; margin-bottom: 15px;">
-                                    <img src="img/halloween-4585684_1280.jpg" alt="企画B" style="width: 100px; height: 100px; border-radius: 10px; margin-right: 15px;">
-                                    <div>
-                                        <h3 style="color: #333; margin: 0;">企画B</h3>
-                                        <p style="color: #555; margin: 0; "><strong>待ち時間:</strong> ${waitingTime}</p>
-                                    </div>
-                                </div>
-                                <p style="color: #555;">これは高校棟の企画Bの詳細です。興味深い内容が盛りだくさんです！</p>
-                                <p style="color: #26608c; font-weight: bold; font-size: 120%;"><strong>企画開催場所と時間</strong></p>
-                                <p style="color: #555; "><strong>場所:</strong> 高校棟2階</p>
-                                <p style="color: #555; "><strong>時間:</strong> 11:00 AM - 5:00 PM</p>
-                                <button id="backToListButton" style="padding: 10px 20px; background-color: #007bff; color: #fff; border: none; border-radius: 5px; cursor: pointer;">高校棟の企画一覧に戻る</button>
-                            </div>
-                        `;
-                        break;
-                    case '企画C':
-                        facilityDetails.innerHTML = `
-                            <div style="padding: 20px; padding-bottom: 40px; background-color: #f9f9f9; border-radius: 10px; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);">
-                                <div style="display: flex; align-items: center; margin-bottom: 15px;">
-                                    <img src="img/halloween-4585684_1280.jpg" alt="企画C" style="width: 100px; height: 100px; border-radius: 10px; margin-right: 15px;">
-                                    <div>
-                                        <h3 style="color: #333; margin: 0;">企画C</h3>
-                                        <p style="color: #555; margin: 0; "><strong>待ち時間:</strong> ${waitingTime}</p>
-                                    </div>
-                                </div>
-                                <p style="color: #555;">体育館の企画Cの詳細情報です。体を動かす楽しい企画です！</p>
-                                <p style="color: #26608c; font-weight: bold; font-size: 120%;"><strong>企画開催場所と時間</strong></p>
-                                <p style="color: #555; "><strong>場所:</strong> 体育館</p>
-                                <p style="color: #555; "><strong>時間:</strong> 9:00 AM - 3:00 PM</p>
-                                <button id="backToListButton" style="padding: 10px 20px; background-color: #007bff; color: #fff; border: none; border-radius: 5px; cursor: pointer;">躍動館の企画一覧に戻る</button>
-                            </div>
-                        `;
-                        break;
-                    case '企画D':
-                        facilityDetails.innerHTML = `
-                            <div style="padding: 20px; padding-bottom: 40px; background-color: #f9f9f9; border-radius: 10px; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);">
-                                <div style="display: flex; align-items: center; margin-bottom: 15px;">
-                                    <img src="img/halloween-4585684_1280.jpg" alt="企画D" style="width: 100px; height: 100px; border-radius: 10px; margin-right: 15px;">
-                                    <div>
-                                        <h3 style="color: #333; margin: 0;">企画D</h3>
-                                        <p style="color: #555; margin: 0; "><strong>待ち時間:</strong> ${waitingTime}</p>
-                                    </div>
-                                </div>
-                                <p style="color: #555;">体育館の企画Dの詳細です。全力で楽しめるイベントです！</p>
-                                <p style="color: #26608c; font-weight: bold; font-size: 120%;"><strong>企画開催場所と時間</strong></p>
-                                <p style="color: #555; "><strong>場所:</strong> 体育館</p>
-                                <p style="color: #555; "><strong>時間:</strong> 10:00 AM - 4:00 PM</p>
-                                <button id="backToListButton" style="padding: 10px 20px; background-color: #007bff; color: #fff; border: none; border-radius: 5px; cursor: pointer;">躍動館の企画一覧に戻る</button>
-                            </div>
-                        `;
-                        break;
-                    case '企画E':
-                        facilityDetails.innerHTML = `
-                            <div style="padding: 20px; padding-bottom: 40px; background-color: #f9f9f9; border-radius: 10px; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);">
-                                <div style="display: flex; align-items: center; margin-bottom: 15px;">
-                                    <img src="img/halloween-4585684_1280.jpg" alt="企画E" style="width: 100px; height: 100px; border-radius: 10px; margin-right: 15px;">
-                                    <div>
-                                        <h3 style="color: #333; margin: 0;">企画E</h3>
-                                        <p style="color: #555; margin: 0; "><strong>待ち時間:</strong> ${waitingTime}</p>
-                                    </div>
-                                </div>
-                                <p style="color: #555;">図書館の企画Eの詳細です。知識を深めることができます！</p>
-                                <p style="color: #26608c; font-weight: bold; font-size: 120%;"><strong>企画開催場所と時間</strong></p>
-                                <p style="color: #555; "><strong>場所:</strong> 図書館1階</p>
-                                <p style="color: #555; "><strong>時間:</strong> 10:00 AM - 4:00 PM</p>
-                                <button id="backToListButton" style="padding: 10px 20px; background-color: #007bff; color: #fff; border: none; border-radius: 5px; cursor: pointer;">図書館の企画一覧に戻る</button>
-                            </div>
-                        `;
-                        break;
-                    case '企画F':
-                        facilityDetails.innerHTML = `
-                            <div style="padding: 20px; padding-bottom: 40px; background-color: #f9f9f9; border-radius: 10px; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);">
-                                <div style="display: flex; align-items: center; margin-bottom: 15px;">
-                                    <img src="img/halloween-4585684_1280.jpg" alt="企画F" style="width: 100px; height: 100px; border-radius: 10px; margin-right: 15px;">
-                                    <div>
-                                        <h3 style="color: #333; margin: 0;">企画F</h3>
-                                        <p style="color: #555; margin: 0; "><strong>待ち時間:</strong> ${waitingTime}</p>
-                                    </div>
-                                </div>
-                                <p style="color: #555;">図書館の企画Fの詳細です。楽しい読書体験が待っています！</p>
-                                <p style="color: #26608c; font-weight: bold; font-size: 120%;"><strong>企画開催場所と時間</strong></p>
-                                <p style="color: #555; "><strong>場所:</strong> 図書館2階</p>
-                                <p style="color: #555; "><strong>時間:</strong> 11:00 AM - 5:00 PM</p>
-                                <button id="backToListButton" style="padding: 10px 20px; background-color: #007bff; color: #fff; border: none; border-radius: 5px; cursor: pointer;">図書館の企画一覧に戻る</button>
-                            </div>
-                        `;
-                        break;
-                    default:
-                        facilityDetails.innerHTML = `<p>企画の詳細情報が見つかりません。</p>`;
-                }
-
-                // 企画リストを非表示にして、企画詳細を表示
-                eventList.style.display = 'none';
-                facilityDetails.style.display = 'block';
-            });
-        } else {
-            // 初期状態に戻す処理
-            facilityDetails.style.display = 'none';
-            eventList.style.display = 'block';
-        }
-    });
-});
-
-// 待ち時間を取得する関数
-function getWaitingTime(eventName) {
-    const docRef = doc(db, 'Wating', eventName);
-    return getDoc(docRef).then((docSnap) => {
-        if (docSnap.exists()) {
-            const data = docSnap.data();
-            const hours = data.hour || 0;
-            const minutes = data.min || 0;
-            return `${hours}時間 ${minutes}分`;
-        } else {
-            return '待ち時間の情報がありません。';
-        }
-    }).catch((error) => {
-        console.error('エラー:', error);
-        return '待ち時間の取得中にエラーが発生しました。';
-    });
-}
-
-// 企画詳細から企画一覧に戻るボタンのクリック時の処理
-document.addEventListener('click', async (event) => {
-    if (event.target && event.target.id === 'backToListButton') {
-        const facility = facilityName.textContent;
-        facilityDetails.style.display = 'none';
-        eventList.style.display = 'block';
-
-        // 企画リストを表示する関数を呼び出す
-        await renderEventListForFacility(facility);
-    }
-});
-
-
 let isDragging = false;
 let startY = 0;
 let startHeight = 0;
@@ -1741,13 +1234,26 @@ document.addEventListener('touchend', function () {
     }
 });
 
+
 // 企画一覧ボタンのクリック時の処理
 eventListButton.addEventListener('click', async () => {
-    eventList.innerHTML = '';
+    // will render all if no facility is selected
+    await createEventList();
+});
 
-    for (const facility in facilities) {
-        eventList.innerHTML += await createEventList(facility);
+
+// ブラウザのバックボタンで戻った時の処理
+window.addEventListener('popstate', async (event) => {
+    const facility = event.state && event.state.facility;
+    facilityName.textContent = facility;
+    if (facility) {
+        await renderEventListForFacility(facility);
+    } else {
+        await createEventList();
+        eventList.style.display = 'block';
+        facilityDetails.style.display = 'none';
     }
+    bottomSheet.classList.add('expanded');
 });
 
 // ホームボタンのクリック時の処理
