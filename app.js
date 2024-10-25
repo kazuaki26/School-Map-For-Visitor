@@ -13,8 +13,6 @@ const firebaseConfig = {
 };
 
 // Constants for repeated values
-const IMAGE_SRC = 'img/MapFloor/HighSchool.jpg';
-const BUTTON_STYLE = 'padding: 10px 20px; background-color: #007bff; color: #fff; border: none; border-radius: 5px; cursor: pointer; margin-top: 15px;';
 const EVENT_LIST_STYLE = 'list-style: none; padding: 0; margin: 0;';
 const EVENT_ITEM_STYLE = 'display: flex; flex-direction: column; box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2); padding: 10px; border-radius: 5px; background-color: #fff; margin-bottom: 10px;';
 const EVENT_IMAGE_STYLE = 'margin-right: 10px; border-radius: 5px;';
@@ -127,6 +125,7 @@ function createModal(facilityId) {
         modal.style.alignItems = 'center';
         modal.style.justifyContent = 'flex-start'; // 上部に配置
         modal.style.overflowY = 'auto'; // スクロール可能にする
+        modal.style.overflowX = 'hidden'; // スクロール可能にする
         modal.style.paddingTop = '60px'; // バックボタンのスペースを確保
 
         // タイトルを作成
@@ -171,6 +170,30 @@ function createModal(facilityId) {
 
         // 初期状態で画像の一番上を表示
         modal.scrollTop = 0;
+
+        // Lock scrolling to one axis at a time
+        let startX, startY;
+
+        modal.addEventListener('touchstart', function (e) {
+            startX = e.touches[0].clientX;
+            startY = e.touches[0].clientY;
+        });
+
+        modal.addEventListener('touchmove', function (e) {
+            const deltaX = e.touches[0].clientX - startX;
+            const deltaY = e.touches[0].clientY - startY;
+
+            if (Math.abs(deltaX) > Math.abs(deltaY)) {
+                // Horizontal scroll
+                //e.preventDefault(); // Prevent vertical scrolling
+                modal.style.overflowY = 'hidden'; // Ensure vertical scrolling is disabled
+                modal.style.overflowY = 'auto'; // Enable horizontal scrolling
+            } else {
+                // Vertical scroll
+                modal.style.overflowX = 'auto'; // Enable vertical scrolling
+                modal.style.overflowX = 'hidden'; // Ensure horizontal scrolling is disabled
+            }
+        }, { passive: false });
     });
 }
 
@@ -1311,10 +1334,35 @@ let startY = 0;
 let startHeight = 0;
 
 const dragBar = document.getElementById('dragBar');
+const dragBarContainer = document.getElementById('dragBarContainer');
 // const bottomSheet = document.getElementById('bottomSheet'); // bottomSheet の要素を取得
 
+// Ensure eventList can scroll
+eventList.style.overflowY = 'auto';
+
+// Prevent background scrolling when touching bottomeSheet/eventList
+bottomSheet.addEventListener('mousedown', function (e) {
+    if (isDragging) {
+        return;
+    }
+
+    eventList.addEventListener('touchmove', function (e) {
+        e.stopPropagation(); // Prevent background scrolling
+    }, { passive: false });
+});
+
+eventList.addEventListener('mousedown', function (e) {
+    if (isDragging) {
+        return;
+    }
+
+    eventList.addEventListener('touchmove', function (e) {
+        e.stopPropagation(); // Prevent background scrolling
+    }, { passive: false });
+});
+
 // マウスイベントによる開閉
-dragBar.addEventListener('mousedown', function (e) {
+dragBarContainer.addEventListener('mousedown', function (e) {
     isDragging = true;
     startY = e.clientY;
     startHeight = bottomSheet.offsetHeight;
@@ -1337,8 +1385,29 @@ document.addEventListener('mouseup', function () {
     }
 });
 
+// Prevent background scrolling when touching bottomSheet/eventList
+bottomSheet.addEventListener('touchstart', function (e) {
+    if (isDragging) {
+        return;
+    }
+
+    eventList.addEventListener('touchmove', function (e) {
+        e.stopPropagation(); // Prevent background scrolling
+    }, { passive: false });
+});
+
+eventList.addEventListener('touchstart', function (e) {
+    if (isDragging) {
+        return;
+    }
+
+    eventList.addEventListener('touchmove', function (e) {
+        e.stopPropagation(); // Prevent background scrolling
+    }, { passive: false });
+});
+
 // タッチイベントによる開閉
-dragBar.addEventListener('touchstart', function (e) {
+dragBarContainer.addEventListener('touchstart', function (e) {
     isDragging = true;
     startY = e.touches[0].clientY;
     startHeight = bottomSheet.offsetHeight;
@@ -1352,22 +1421,20 @@ document.addEventListener('touchmove', function (e) {
     const deltaY = e.touches[0].clientY - startY;
     const newHeight = Math.max(startHeight - deltaY, 100); // 最小高さを100pxに設定
     bottomSheet.style.height = newHeight + 'px';
-    e.preventDefault(); // スクロールを防止
 });
 
 document.addEventListener('touchend', function () {
     if (isDragging) {
         isDragging = false;
         bottomSheet.style.transition = 'height 0.3s ease'; // ドラッグ終了後にトランジションを再度有効化
-        e.preventDefault();   //ここでもスクロール防止
     }
 });
 
-            // ホームボタンのクリック時の処理
-            homeButton.addEventListener('click', function () {
-                facilityName.style.display = 'none';
-                facilityDetails.style.display = 'none';
-                eventList.innerHTML = `
+// ホームボタンのクリック時の処理
+homeButton.addEventListener('click', function () {
+    facilityName.style.display = 'none';
+    facilityDetails.style.display = 'none';
+    eventList.innerHTML = `
    <h3 style="font-size: 1.8rem; color: #ff8c00; text-align: left; border-bottom: 2px solid #ff8c00; padding-bottom: 10px;">使い方や表示内容</h3>
     <p style="font-size: 1.1rem; line-height: 1.8; color: #363636; text-align: justify;">
       <strong style="font-size: 1.2rem;">西武学園文理 × 狭山市 ハロウィンイベントへようこそ！</strong>

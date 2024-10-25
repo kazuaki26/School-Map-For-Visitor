@@ -40,12 +40,31 @@
         }
 
         /* ボトムシートをドラッグするバーのスタイル */
+        #dragBarContainer {
+            position: relative;
+            height: 30px; /* Adjust as needed */
+            width: 100%;
+        }
+
         #dragBar {
-            width: 60px;
+            position: relative;
+            top: auto;
+            left: auto;
             height: 10px;
-            background-color: #ccc;
+            width: 60px;
+            background-color: #ccc; /* Original dragBar color */
+            cursor: ns-resize;
             border-radius: 5px;
             margin: 10px auto;
+        }
+
+        #dragBarContainer::before {
+            content: '';
+            position: absolute;
+            top: -20px; /* Adjust as needed */
+            left: 0;
+            right: 0;
+            bottom: -20px; /* Adjust as needed */
             cursor: ns-resize;
         }
 
@@ -187,7 +206,9 @@
 
     <!-- Bottom sheet for displaying facility info -->
     <div class="bottom-sheet" id="bottomSheet">
-        <div id="dragBar"></div>
+        <div id="dragBarContainer">
+            <div id="dragBar"></div>
+        </div>
 
         <p id="facilityDetails"></p>
 
