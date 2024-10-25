@@ -960,26 +960,27 @@ document.addEventListener('DOMContentLoaded', function() {
                                 <p style="color: #555;">光るクラゲのLEDランタンを作ろう</p>
                                 <p style="color: #26608c; font-weight: bold; font-size: 120%;"><strong>企画開催場所と時間</strong></p>
                                 <p style="color: #555; "><strong>場所:</strong> 高校棟2階 215教室</p>
-                                <p style="color: #555; "><strong>時間:</strong> 11:00 AM - 5:00 PM</p>
+                                <p style="color: #555; "><strong>時間:</strong> 11:00 AM - 6:00 PM</p>
                                 <button id="backToListButton" style="padding: 10px 20px; background-color: #007bff; color: #fff; border: none; border-radius: 5px; cursor: pointer;">高校棟の企画一覧に戻る</button>
                             </div>
                         `;
                         break;
-                    case 'キッズエリアトーキョー':
+                    case 'ふわふわキュートなモールドール':
                         facilityDetails.innerHTML = `
                             <div style="padding: 20px; padding-bottom: 40px; background-color: #f9f9f9; border-radius: 10px; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);">
                                 <div style="display: flex; align-items: center; margin-bottom: 15px;">
-                                    <img src="img/halloween-4585684_1280.jpg" alt="キッズエリアトーキョー" style="width: 100px; height: 100px; border-radius: 10px; margin-right: 15px;">
+                                    <img src="img/MapFloor/EventImage/MockDoll.jpeg" alt="ふわふわキュートなモールドール
+" style="width: 100px; height: 100px; border-radius: 10px; margin-right: 15px;">
                                     <div>
-                                        <h3 style="color: #333; margin: 0;">キッズエリアトーキョー</h3>
+                                        <h3 style="color: #333; margin: 0;">ふわふわキュートなモールドール: キッズエリアトーキョー</h3>
                                         <p style="color: #555; margin: 0; "><strong>待ち時間:</strong> ${waitingTime}</p>
                                     </div>
                                 </div>
-                                <p style="color: #555;">ふわふわキュートなモールドールを制作</p>
+                                <p style="color: #555;">韓国発のかわいいモールアートが大集合！ このワークショップでは、あなたの手で愛らしいモールドールを作成します。ふわふわのモールを使って、オリジナルのモールドールをかわいくデコろう！ ハロウィンデコもできますよ！</p>
                                 <p style="color: #26608c; font-weight: bold; font-size: 120%;"><strong>企画開催場所と時間</strong></p>
                                 <p style="color: #555; "><strong>場所:</strong> 高校棟 215教室</p>
-                                <p style="color: #555; "><strong>時間:</strong> 9:00 AM - 3:00 PM</p>
-                                <button id="backToListButton" style="padding: 10px 20px; background-color: #007bff; color: #fff; border: none; border-radius: 5px; cursor: pointer;">高校三年生棟の企画一覧に戻る</button>
+                                <p style="color: #555; "><strong>時間:</strong> 12:00 AM - 6:00 PM</p>
+                                <button id="backToListButton" style="padding: 10px 20px; background-color: #007bff; color: #fff; border: none; border-radius: 5px; cursor: pointer;">高校棟の企画一覧に戻る</button>
                             </div>
                         `;
                         break;
@@ -1023,34 +1024,38 @@ document.addEventListener('DOMContentLoaded', function() {
                         facilityDetails.innerHTML = `
                             <div style="padding: 20px; padding-bottom: 40px; background-color: #f9f9f9; border-radius: 10px; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);">
                                 <div style="display: flex; align-items: center; margin-bottom: 15px;">
-                                    <img src="img/halloween-4585684_1280.jpg" alt="中国の観光地を知って楽しむWORKSHOP" style="width: 100px; height: 100px; border-radius: 10px; margin-right: 15px;">
+                                    <img src="img/MapFloor/EventImage/China.jpeg" alt="中国の観光地を知って楽しむWORKSHOP" style="width: 100px; height: 100px; border-radius: 10px; margin-right: 15px;">
                                     <div>
                                         <h3 style="color: #333; margin: 0;">中国の観光地を知って楽しむWORKSHOP</h3>
                                         <p style="color: #555; margin: 0; "><strong>待ち時間:</strong> ${waitingTime}</p>
                                     </div>
                                 </div>
-                                <p style="color: #555;">中国駐東京観光代表処主催！　　中国の観光地を知って楽しむWORKSHOPを実施します！</p>
+                                <p style="color: #555;">このイベントでは、中国の観光情報を無料で配布するエリアや、白いパンダを色付けする文化体験があります。
+                                さらに、パンダ関連のグッズが当たるガラガラ抽選会や、中国の世界遺産についてのパネル展示も行われます。また、シャンシャンの等身大パネルでの写真撮影スポットも用意されており、
+                                参加者は楽しみながら中国の文化を学ぶことができる内容になっています。</p>
                                 <p style="color: #26608c; font-weight: bold; font-size: 120%;"><strong>企画開催場所と時間</strong></p>
                                 <p style="color: #555; "><strong>場所:</strong> 高校棟2階 217教室</p>
-                                <p style="color: #555; "><strong>時間:</strong> 10:00 AM - 4:00 PM</p>
+                                <p style="color: #555; "><strong>時間:</strong> 12:00 AM - 6:00 PM</p>
                                 <button id="backToListButton" style="padding: 10px 20px; background-color: #007bff; color: #fff; border: none; border-radius: 5px; cursor: pointer;">図書館の企画一覧に戻る</button>
                             </div>
                         `;
                         break;
+                        
                         case 'NISHIMURA TAKUさん':
                             facilityDetails.innerHTML = `
                                 <div style="padding: 20px; padding-bottom: 40px; background-color: #f9f9f9; border-radius: 10px; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);">
                                     <div style="display: flex; align-items: center; margin-bottom: 15px;">
-                                        <img src="img/halloween-4585684_1280.jpg" alt="NISHIMURA TAKUさん" style="width: 100px; height: 100px; border-radius: 10px; margin-right: 15px;">
+                                        <img src="img/MapFloor/EventImage/Pupkin.jpeg" alt="NISHIMURA TAKUさん" style="width: 100px; height: 100px; border-radius: 10px; margin-right: 15px;">
                                         <div>
                                             <h3 style="color: #333; margin: 0;">NISHIMURA TAKUさん</h3>
                                             <p style="color: #555; margin: 0; "><strong>待ち時間:</strong> ${waitingTime}</p>
                                         </div>
                                     </div>
-                                    <p style="color: #555;">NISHIMURA TAKUさん　produce</p>
+                                    <p style="color: #555;">お父さん・お母さんと一緒に、コウモリマスクやパンプキンステッキを作ろう！
+                                    アートバルーンも作れるよ ！　</p>
                                     <p style="color: #26608c; font-weight: bold; font-size: 120%;"><strong>企画開催場所と時間</strong></p>
                                     <p style="color: #555; "><strong>場所:</strong> 高校棟2階 218教室</p>
-                                    <p style="color: #555; "><strong>時間:</strong> 11:00 AM - 5:00 PM</p>
+                                    <p style="color: #555; "><strong>時間:</strong> 12:00 AM - 6:00 PM</p>
                                     <button id="backToListButton" style="padding: 10px 20px; background-color: #007bff; color: #fff; border: none; border-radius: 5px; cursor: pointer;">図書館の企画一覧に戻る</button>
                                 </div>
                             `;
@@ -1059,17 +1064,17 @@ document.addEventListener('DOMContentLoaded', function() {
                                 facilityDetails.innerHTML = `
                                     <div style="padding: 20px; padding-bottom: 40px; background-color: #f9f9f9; border-radius: 10px; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);">
                                         <div style="display: flex; align-items: center; margin-bottom: 15px;">
-                                            <img src="img/halloween-4585684_1280.jpg" alt="企画F" style="width: 100px; height: 100px; border-radius: 10px; margin-right: 15px;">
+                                            <img src="img/MapFloor/EventImage/Kurage.jpeg" alt="コドラボ WONDER KIDS LABO WORKSHOP：ひかるクラゲのLEDランタン" style="width: 100px; height: 100px; border-radius: 10px; margin-right: 15px;">
                                             <div>
                                                 <h3 style="color: #333; margin: 0;">コドラボ WONDER KIDS LABO WORKSHOP：ひかるクラゲのLEDランタン</h3>
                                                 <p style="color: #555; margin: 0; "><strong>待ち時間:</strong> ${waitingTime}</p>
                                             </div>
                                         </div>
-                                        <p style="color: #555;"> ひかるクラゲのLEDランタンを作ろう</p>
+                                        <p style="color: #555;"> 海をふわふわ泳ぐクラゲのLEDランタンをつくろう！ カラフルなライトが、まるで海の底から浮かび上がるクラゲのように、幻想的な雰囲気を演出します。 完成したランタンは、お部屋を彩る素敵なインテリアとしても大活躍♬</p>
                                         <p style="color: #26608c; font-weight: bold; font-size: 120%;"><strong>企画開催場所と時間</strong></p>
                                         <p style="color: #555; "><strong>場所:</strong> 高校棟 215</p>
-                                        <p style="color: #555; "><strong>時間:</strong> 11:00 AM - 5:00 PM</p>
-                                        <button id="backToListButton" style="padding: 10px 20px; background-color: #007bff; color: #fff; border: none; border-radius: 5px; cursor: pointer;">図書館の企画一覧に戻る</button>
+                                        <p style="color: #555; "><strong>時間:</strong> 12:00 AM - 5:00 PM</p>
+                                        <button id="backToListButton" style="padding: 10px 20px; background-color: #007bff; color: #fff; border: none; border-radius: 5px; cursor: pointer;">高校棟の企画一覧に戻る</button>
                                     </div>
                                 `;
                                 break;
@@ -1125,7 +1130,7 @@ document.addEventListener('DOMContentLoaded', function() {
                                 facilityDetails.innerHTML = `
                                     <div style="padding: 20px; padding-bottom: 40px; background-color: #f9f9f9; border-radius: 10px; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);">
                                         <div style="display: flex; align-items: center; margin-bottom: 15px;">
-                                            <img src="img/halloween-4585684_1280.jpg" alt="みんなで蘇らせるお化けの街" style="width: 100px; height: 100px; border-radius: 10px; margin-right: 15px;">
+                                            <img src="img/MapFloor/EventImage/DaigakuLogo.png" alt="みんなで蘇らせるお化けの街" style="width: 100px; height: 100px; border-radius: 10px; margin-right: 15px;">
                                             <div>
                                                 <h3 style="color: #333; margin: 0;">みんなで蘇らせるお化けの街</h3>
                                                 <p style="color: #555; margin: 0; "><strong>待ち時間:</strong> ${waitingTime}</p>
@@ -1153,7 +1158,7 @@ presented by デジタルクリエイト部</p>
                         facilityDetails.innerHTML = `
                             <div style="padding: 20px; padding-bottom: 40px; background-color: #f9f9f9; border-radius: 10px; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);">
                                 <div style="display: flex; align-items: center; margin-bottom: 15px;">
-                                    <img src="img/halloween-4585684_1280.jpg" alt="Haunted Shooting Party" style="width: 100px; height: 100px; border-radius: 10px; margin-right: 15px;">
+                                    <img src="img/MapFloor/EventImage/DaigakuLogo.png" alt="Haunted Shooting Party" style="width: 100px; height: 100px; border-radius: 10px; margin-right: 15px;">
                                     <div>
                                         <h3 style="color: #333; margin: 0;">Haunted Shooting Party</h3>
                                         <p style="color: #555; margin: 0; "><strong>待ち時間:</strong> ${waitingTime}</p>
@@ -1261,6 +1266,28 @@ presented by デジタルクリエイト部</p>
                                             </div>
                                         `;
                                         break;
+
+                                        //ここから中学棟
+                                        case 'AIクッキング':
+                                        facilityDetails.innerHTML = `
+                                            <div style="padding: 20px; padding-bottom: 40px; background-color: #f9f9f9; border-radius: 10px; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);">
+                                                <div style="display: flex; align-items: center; margin-bottom: 15px;">
+                                                    <img src="img/halloween-4585684_1280.jpg" alt="AIクッキング" style="width: 100px; height: 100px; border-radius: 10px; margin-right: 15px;">
+                                                    <div>
+                                                        <h3 style="color: #333; margin: 0;">AIクッキング</h3>
+                                                        <p style="color: #555; margin: 0; "><strong>待ち時間:</strong> ${waitingTime}</p>
+                                                    </div>
+                                                </div>
+                                                <p style="color: #555;"> 用意された材料を元に、「AI」がハロウィンテーマに基づいたレシピやデザインを提案します。参加者は、「AI」の技術に触れながら、クリエイティブなお菓子作りを体験♪Cookingの最後には、作品の展示と試食会を実施します！</p>
+                                                <p style="color: #26608c; font-weight: bold; font-size: 120%;"><strong>企画開催場所と時間</strong></p>
+                                                <p style="color: #555; "><strong>場所:</strong> 中学棟</p>
+                                                <p style="color: #555; "><strong>※予約が必要です。(締切済み)</strong>詳細は <a href="https://sites.google.com/bunri-s.ed.jp/bunri-hospitality-halloween/hospitalityhalloween/ai-cooking?authuser=0" target="_blank" style="color: #007bff;">こちらから(外部)</a></p>
+                                                <button id="backToListButton" style="padding: 10px 20px; background-color: #007bff; color: #fff; border: none; border-radius: 5px; cursor: pointer;">図書館の企画一覧に戻る</button>
+                                            </div>
+                                        `;
+                                        break;
+
+                                        //ここまで中学棟
                                        
                     default:
                         facilityDetails.innerHTML = `<p>企画の詳細情報が見つかりません。</p>`;

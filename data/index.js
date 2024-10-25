@@ -6,7 +6,7 @@ const facilities = {
         events: [
             {
                 id: 'コドラボ WONDER KIDS LABO WORKSHOP：ひかるクラゲのLEDランタン',   //追加ずみ
-                img: 'img/halloween-4585684_1280.jpg'
+                img: 'img/MapFloor/EventImage/Kurage.jpeg'
             },
             {
                 id: '一番怖いtiktokコンテスト・コスチュームコンテスト特設会場',     //追加ずみ
@@ -17,8 +17,8 @@ const facilities = {
                 img: 'img/halloween-4585684_1280.jpg'
             },
             {
-                id: 'キッズエリアトーキョー',           //追加ずみ
-                img: 'img/halloween-4585684_1280.jpg'
+                id: 'ふわふわキュートなモールドール',           //追加ずみ
+                img: 'img/MapFloor/EventImage/MockDoll.jpeg'
             },
             {
                 id: '合同会社VALO(パロ)',          //追加ずみ
@@ -26,11 +26,11 @@ const facilities = {
             },
             {
                 id: '中国の観光地を知って楽しむWORKSHOP',          //追加ずみ
-                img: 'img/halloween-4585684_1280.jpg'
+                img: 'img/MapFloor/EventImage/China.jpeg'
             },
             {
                 id: 'NISHIMURA TAKUさん',          //追加ずみ
-                img: 'img/halloween-4585684_1280.jpg'
+                img: 'img/MapFloor/EventImage/Pupkin.jpeg'
             },
             {
                 id: 'ポケモンカードバトル',          //追加ずみ
@@ -64,30 +64,26 @@ const facilities = {
         lat: 35.89163,
         events: [
             {
-                id: '企画E',
-                img: 'img/halloween-4585684_1280.jpg'
-            },
-            {
-                id: '企画F',
+                id: 'AIクッキング',
                 img: 'img/halloween-4585684_1280.jpg'
             }
         ],
     },
-    野球グラウンド: {
-        type: 'highSchool',
-        lon: 139.419048, 
-        lat: 35.892583,
-        events: [
-            {
-                id: '企画G',
-                img: 'img/halloween-4585684_1280.jpg'
-            },
-            {
-                id: '企画H',
-                img: 'img/halloween-4585684_1280.jpg'
-            }
-        ],
-    },
+    // 野球グラウンド: {
+    //     type: 'highSchool',
+    //     lon: 139.419048, 
+    //     lat: 35.892583,
+    //     events: [
+    //         {
+    //             id: '企画G',
+    //             img: 'img/halloween-4585684_1280.jpg'
+    //         },
+    //         {
+    //             id: '企画H',
+    //             img: 'img/halloween-4585684_1280.jpg'
+    //         }
+    //     ],
+    // },
     瞑想の広場: {
         type: 'highSchool',
         lon: 139.417616,
@@ -103,21 +99,21 @@ const facilities = {
             }
         ],
     },
-    人工芝グラウンド: {
-        type: 'highSchool',
-        lon: 139.418061,
-        lat: 35.892038,
-        events: [
-            {
-                id: '企画K',
-                img: 'img/halloween-4585684_1280.jpg'
-            },
-            {
-                id: '企画L',
-                img: 'img/halloween-4585684_1280.jpg'
-            }
-        ],
-    },
+    // 人工芝グラウンド: {
+    //     type: 'highSchool',
+    //     lon: 139.418061,
+    //     lat: 35.892038,
+    //     events: [
+    //         {
+    //             id: '企画K',
+    //             img: 'img/halloween-4585684_1280.jpg'
+    //         },
+    //         {
+    //             id: '企画L',
+    //             img: 'img/halloween-4585684_1280.jpg'
+    //         }
+    //     ],
+    // },
     サイエンスホール: {
         type: 'ScienceHall',
         lon: 139.418061,
@@ -125,7 +121,7 @@ const facilities = {
         events: [
             {
                 id: 'Haunted Shooting Party',
-                img: 'img/IMG_1875.jpeg'
+                img: 'img/MapFloor/EventImage/DaigakuLogo.png'
             }
         ],
     },
@@ -137,7 +133,7 @@ const facilities = {
         events: [
             {
                 id: 'みんなで蘇らせるお化けの街',   //これが大学等でやるやつ
-                img: 'img/halloween-4585684_1280.jpg'
+                img: 'img/MapFloor/EventImage/DaigakuLogo.png'
             }
         ],
     },
