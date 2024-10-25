@@ -321,7 +321,115 @@ map.getView().on('change:resolution', function() {
     triangleLayer.setVisible(zoom > 19); // ズームレベル15以下で非表示
 });
 
+// Data for AED locations
+const aedLocations = [
+    { coords: [139.41768, 35.89101], text: '一階職員室' },
+    { coords: [139.41856, 35.89158], text: '一階入り口' },
+    { coords: [139.41902, 35.89148], text: '2階職員室' }
+];
 
+// Function to create AED style
+function createAEDStyle(text) {
+    return function(feature, resolution) {
+        const scale = Math.max(0.01 / resolution, 0.005); // Adjust the scale based on the resolution, with a minimum size
+        return new ol.style.Style({
+            image: new ol.style.Icon({
+            src: 'img/automatic-external-defibrillator-AED-mark.png',
+            scale: scale, // Adjust the size of the AED image based on the resolution
+            anchor: [0.5, 1]
+            }),
+            text: new ol.style.Text({
+            text: text,
+            font: '12px Calibri,sans-serif',
+            offsetY: 10, // Adjust the offset to move the text closer to the image
+            fill: new ol.style.Fill({
+                color: '#808080' // Change text color to gray
+            }),
+            stroke: new ol.style.Stroke({
+                color: '#fff',
+                width: 2
+            })
+            })
+        });
+    };
+}
+
+// Create AED features
+const aedFeatures = aedLocations.map(({ coords, text }) => {
+    const feature = new ol.Feature({
+        geometry: new ol.geom.Point(ol.proj.fromLonLat(coords))
+    });
+    feature.setStyle(createAEDStyle(text));
+    return feature;
+});
+
+// Create AED layer
+const aedLayer = new ol.layer.Vector({
+    source: new ol.source.Vector({
+        features: aedFeatures
+    }),
+    zIndex: 1000 // Set a high zIndex value to ensure this layer is on top
+
+});
+
+// Add AED layer to the map
+map.addLayer(aedLayer);
+
+
+// Data for AED locations
+const InfoLocation = [
+   
+    { coords: [139.41779, 35.89029], text: '総合案内所' } // Added new location
+];
+
+// Function to create AED style
+function createInfoStyle(text) {
+    return function(feature, resolution) {
+        const scale = Math.max(0.008 / resolution, 0.005); // Adjust the scale based on the resolution, with a minimum size
+        return new ol.style.Style({
+            image: new ol.style.Icon({
+            src: 'img/Info.png',
+            scale: scale, // Adjust the size of the AED image based on the resolution
+            anchor: [0.5, 1],
+            offset: [10, 0] // Adjust the offset to move the image to the right
+            }),
+            text: new ol.style.Text({
+            text: text,
+            font: '14px Calibri,sans-serif',
+            offsetY: -8, // Adjust the offset to move the text closer to the image
+            offsetX: 40, // Adjust the offset to move the text closer to the image
+            fill: new ol.style.Fill({
+                color: '#000000' // Change text color to black
+            }),
+            stroke: new ol.style.Stroke({
+                color: '#fff',
+                width: 2
+            })
+            })
+        });
+    };
+}
+
+// Create AED features
+const InfoFeatures = InfoLocation.map(({ coords, text }) => {
+    const feature = new ol.Feature({
+        geometry: new ol.geom.Point(ol.proj.fromLonLat(coords))
+    });
+    feature.setStyle(createInfoStyle(text));
+    return feature;
+});
+
+// Create AED layer
+const InfoLayer = new ol.layer.Vector({
+    source: new ol.source.Vector({
+        features: InfoFeatures
+    }),
+    zIndex: 1000 // Set a high zIndex value to ensure this layer is on top
+
+});
+
+// Add AED layer to the map
+map.addLayer(InfoLayer);
 
 // GeoJSONデータソースの設定
 const geoDataSource = new ol.source.Vector({
@@ -1553,6 +1661,32 @@ homeButton.addEventListener('click', function () {
             }),
         });
         map.addLayer(pinLayer4);
+
+        // ピンを立てる
+        const EnterObake = new ol.Feature({
+            geometry: new ol.geom.Point(ol.proj.fromLonLat([139.41750, 35.89055])),
+        });
+        EnterObake.setStyle(new ol.style.Style({
+           
+            text: new ol.style.Text({
+                text: '入り口',
+                font: 'bold 20px Calibri,sans-serif', // 文字を大きくする
+                fill: new ol.style.Fill({
+                    color: '#000',
+                }),
+                stroke: new ol.style.Stroke({
+                    color: '#fff',
+                    width: 4,
+                }),
+            }),
+        }));
+        const EnterObakeF = new ol.layer.Vector({
+            source: new ol.source.Vector({
+                features: [EnterObake],
+            }),
+        });
+        map.addLayer(EnterObakeF);
+
 
         // // 画像を表示するためのレイヤーを作成
         // const imageLayer = new ol.layer.Vector({
