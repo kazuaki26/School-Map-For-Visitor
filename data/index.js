@@ -39,14 +39,17 @@ const facilities = {
             {
                 id: 'ポケモン!フリー対戦',          //追加ずみ
                 img: 'img/halloween-4585684_1280.jpg'
+            },
+            {
+                id: '新しいイベント',
+                img: 'img/new-event.jpg'
             }
-
         ],
     },
-    高校三年生棟: {
+    躍動館: {
         type: 'highSchool',
-        lon: 139.418429,
-        lat: 35.891082,
+        lon: 139.41867,
+        lat: 35.89106,
         events: [
             {
                 id: '企画C',
@@ -69,6 +72,17 @@ const facilities = {
             }
         ],
     },
+    新しい施設: {
+        type: 'newFacility',
+        lon: 139.41909,
+        lat: 35.89158,
+        events: [
+            {
+                id: '新しいイベント',
+                img: 'img/new-event.jpg'
+            }
+        ],
+    },
     // 野球グラウンド: {
     //     type: 'highSchool',
     //     lon: 139.419048, 
@@ -86,8 +100,8 @@ const facilities = {
     // },
     瞑想の広場: {
         type: 'highSchool',
-        lon: 139.417616,
-        lat: 35.890305,
+        lon: 139.41764,
+        lat: 35.89028,
         events: [
             {
                 id: '瞑想の広場',
@@ -116,20 +130,20 @@ const facilities = {
     // },
     サイエンスホール: {
         type: 'ScienceHall',
-        lon: 139.418061,
-        lat: 35.892038,      //中心座標を取得している
+        lon: 139.41791,
+        lat: 35.89020,      //中心座標を取得している
         events: [
             {
-                id: 'Haunted Shooting Party',
-                img: 'img/MapFloor/EventImage/DaigakuLogo.png'
+            id: 'Haunted Shooting Party',
+            img: 'img/MapFloor/EventImage/DaigakuLogo.png'
             }
         ],
-    },
+        },
 
-    大学棟: {
+        大学棟: {
         type: 'univ',
-        lon: 139.418061,
-        lat: 35.892038,      //中心座標を取得している
+        lon: 139.41772,
+        lat: 35.88967,      //中心座標を取得している
         events: [
             {
                 id: 'みんなで蘇らせるお化けの街',   //これが大学等でやるやつ

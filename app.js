@@ -243,9 +243,15 @@ function renderEventListForFacility(facilityId) {
     eventList.innerHTML = createEventList(facilityId);
 
     // 画面の中心を移動
-    map.getView().animate({
-        center: ol.proj.fromLonLat([139.41784, 35.89122]),
-        duration: 500 // アニメーションの時間を1秒に設定
+    const view = map.getView();
+    const mapSize = map.getSize();
+    const center = ol.proj.fromLonLat([facility.lon, facility.lat]);
+    const pixel = map.getPixelFromCoordinate(center);
+    const newCenter = map.getCoordinateFromPixel([pixel[0], pixel[1] + mapSize[1] * 0.2]);
+
+    view.animate({
+        center: newCenter,
+        duration: 500 // アニメーションの時間を0.5秒に設定
     });
 
     // 既存のピンを削除
@@ -775,7 +781,69 @@ if (navigator.geolocation) {
                 },
             });
             map.addLayer(High3);
+            const HallWay = new ol.layer.Vector({
+                source: new ol.source.Vector({
+                    url: 'https://api.maptiler.com/data/e4b91902-f5ad-4477-a3ea-42cc1eca00cf/features.json?key=yQkawE5XFo6tPXoFgf1w',
+                    format: new ol.format.GeoJSON(),
+                    strategy: ol.loadingstrategy.all // 全てのフィーチャーを読み込む
+                }),
+                style: function (feature) {
+                    const zoom = map.getView().getZoom(); // 現在のズームレベルを取得
+                    return new ol.style.Style({
+                        fill: new ol.style.Fill({
+                            color: 'rgba(245, 245, 245, 0.6)', // 少し灰色っぽい白色
+                        }),
+                        stroke: new ol.style.Stroke({
+                            color: '#a9a9a9', // 濃い灰色
+                            width: 3,
+                        }),
+                        text: new ol.style.Text({
+                            font: '12px Calibri,sans-serif',
+                            text: feature.get('name') || '', // 常に施設の名前を表示
+                            fill: new ol.style.Fill({
+                                color: '#969696',
+                            }),
+                            stroke: new ol.style.Stroke({
+                                color: '#fff',
+                                width: 3,
+                            }),
+                            overflow: true, // Allow text to overflow the feature's extent
+                            scale: zoom > 19 ? 1 : 0 // Zoom に応じた文字の表示・非表示
+                        }),
+                    });
+                },
+            });
+            map.addLayer(HallWay);
 
+            // ズームレベルが変更されたときにスタイルを更新
+            map.getView().on('change:resolution', function() {
+                const zoom = map.getView().getZoom();
+                HallWay.getSource().getFeatures().forEach(feature => {
+                    const newStyle = new ol.style.Style({
+                        fill: new ol.style.Fill({
+                            color: 'rgba(245, 245, 245, 0.6)', // 少し灰色っぽい白色
+                        }),
+                        stroke: new ol.style.Stroke({
+                            color: '#a9a9a9', // 濃い灰色
+                            width: 3,
+                        }),
+                        text: new ol.style.Text({
+                            font: '12px Calibri,sans-serif',
+                            text: feature.get('name') || '', // 常に施設の名前を表示
+                            fill: new ol.style.Fill({
+                                color: '#969696',
+                            }),
+                            stroke: new ol.style.Stroke({
+                                color: '#fff',
+                                width: 3,
+                            }),
+                            overflow: true, // Allow text to overflow the feature's extent
+                            scale: zoom > 19 ? 0 : 1 // Zoom に応じた文字の表示・非表示
+                        }),
+                    });
+                    feature.setStyle(newStyle);
+                });
+            });
 
             const JuniorHigh = new ol.layer.Vector({
                 source: new ol.source.Vector({
@@ -969,8 +1037,7 @@ document.addEventListener('DOMContentLoaded', function() {
                         facilityDetails.innerHTML = `
                             <div style="padding: 20px; padding-bottom: 40px; background-color: #f9f9f9; border-radius: 10px; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);">
                                 <div style="display: flex; align-items: center; margin-bottom: 15px;">
-                                    <img src="img/MapFloor/EventImage/MockDoll.jpeg" alt="ふわふわキュートなモールドール
-" style="width: 100px; height: 100px; border-radius: 10px; margin-right: 15px;">
+                                    <img src="img/MapFloor/EventImage/MockDoll.jpeg" alt="ふわふわキュートなモールドール" style="width: 100px; height: 100px; border-radius: 10px; margin-right: 15px;">
                                     <div>
                                         <h3 style="color: #333; margin: 0;">ふわふわキュートなモールドール: キッズエリアトーキョー</h3>
                                         <p style="color: #555; margin: 0; "><strong>待ち時間:</strong> ${waitingTime}</p>
@@ -998,7 +1065,7 @@ document.addEventListener('DOMContentLoaded', function() {
                                 <p style="color: #26608c; font-weight: bold; font-size: 120%;"><strong>企画開催場所と時間</strong></p>
                                 <p style="color: #555; "><strong>場所:</strong> 体育館</p>
                                 <p style="color: #555; "><strong>時間:</strong> 10:00 AM - 4:00 PM</p>
-                                <button id="backToListButton" style="padding: 10px 20px; background-color: #007bff; color: #fff; border: none; border-radius: 5px; cursor: pointer;">高校三年生棟の企画一覧に戻る</button>
+                                <button id="backToListButton" style="padding: 10px 20px; background-color: #007bff; color: #fff; border: none; border-radius: 5px; cursor: pointer;">躍動館棟の企画一覧に戻る</button>
                             </div>
                         `;
                         break;
@@ -1174,7 +1241,29 @@ presented by デジタルクリエイト部</p>
                         break;
                       //ここまで、サイエンスホール
 //                               
-//
+//瞑想の広場
+                        case 'HalloweenPhotoSpot':
+                            facilityDetails.innerHTML = `
+                                <div style="padding: 20px; padding-bottom: 40px; background-color: #f9f9f9; border-radius: 10px; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);">
+                                    <div style="display: flex; align-items: center; margin-bottom: 15px;">
+                                        <img src="img/halloween-4585684_1280.jpg" alt="HalloweenPhotoSpot" style="width: 100px; height: 100px; border-radius: 10px; margin-right: 15px;">
+                                        <div>
+                                            <h3 style="color: #333; margin: 0;">HalloweenPhotoSpot</h3>
+                                            <p style="color: #555; margin: 0; "><strong>待ち時間:</strong> ${waitingTime}</p>
+                                        </div>
+                                    </div>
+                                    <p style="color: #555;">Hospitality Halloweenは一部狭山市との協働事業のイベントがあり、メインフォトスポットには狭山市制施行70周年記念・文理佐藤学園60周年記念
+                                    ・Hospitality Halloween実行委員会のロゴが入っています。フォトスポット(映えスポット)で記念撮影をしてハロウィンの思い出を作りましょう！</p>
+                                    <p style="color: #26608c; font-weight: bold; font-size: 120%;"><strong>企画開催場所と時間</strong></p>
+                                    <p style="color: #555; "><strong>場所:</strong> 瞑想の広場</p>
+                                    <p style="color: #555; "><strong>時間:</strong> 10:00 AM - 6:00 PM</p>
+                                    <button id="backToListButton" style="padding: 10px 20px; background-color: #007bff; color: #fff; border: none; border-radius: 5px; cursor: pointer;">瞑想の広場の企画一覧に戻る</button>
+                                </div>
+                            `;
+                            break;
+
+//ここまで瞑想の広場
+
 //                        
                       case 'ウェルカム！70周年記念ゲート':
                             facilityDetails.innerHTML = `
@@ -1194,11 +1283,13 @@ presented by デジタルクリエイト部</p>
                                 </div>
                             `;
                             break;
+
+// 西武文理バス停　　　企画一覧　　ここから
                             case 'カボチャ提灯のバス停':
                                 facilityDetails.innerHTML = `
                                     <div style="padding: 20px; padding-bottom: 40px; background-color: #f9f9f9; border-radius: 10px; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);">
                                         <div style="display: flex; align-items: center; margin-bottom: 15px;">
-                                            <img src="img/halloween-4585684_1280.jpg" alt="企画F" style="width: 100px; height: 100px; border-radius: 10px; margin-right: 15px;">
+                                            <img src="img/halloween-4585684_1280.jpg" alt="カボチャ提灯のバス停" style="width: 100px; height: 100px; border-radius: 10px; margin-right: 15px;">
                                             <div>
                                                 <h3 style="color: #333; margin: 0;">西武文理バス停</h3>
                                                 <p style="color: #555; margin: 0; "><strong>待ち時間:</strong> ${waitingTime}</p>
@@ -1206,9 +1297,9 @@ presented by デジタルクリエイト部</p>
                                         </div>
                                         <p style="color: #555;">バス停にはたくさんのカボチャ提灯がずらり！ハロウィン気分満点のディスプレイがあなたをお出迎え。ユニークなカボチャと一緒に記念撮影を楽しもう。</p>
                                         <p style="color: #26608c; font-weight: bold; font-size: 120%;"><strong>企画開催場所と時間</strong></p>
-                                        <p style="color: #555; "><strong>場所:</strong> 図書館2階</p>
-                                        <p style="color: #555; "><strong>時間:</strong> 11:00 AM - 5:00 PM</p>
-                                        <button id="backToListButton" style="padding: 10px 20px; background-color: #007bff; color: #fff; border: none; border-radius: 5px; cursor: pointer;">図書館の企画一覧に戻る</button>
+                                        <p style="color: #555; "><strong>場所:</strong> 西武文理バス停</p>
+                                        <p style="color: #555; "><strong>時間:</strong> 10:00 AM - 6:00 PM</p>
+                                        <button id="backToListButton" style="padding: 10px 20px; background-color: #007bff; color: #fff; border: none; border-radius: 5px; cursor: pointer;">バス停の企画一覧に戻る</button>
                                     </div>
                                 `;
                                 break;
@@ -1359,7 +1450,7 @@ presented by デジタルクリエイト部</p>
                                 <p style="color: #26608c; font-weight: bold; font-size: 120%;"><strong>企画開催場所と時間</strong></p>
                                 <p style="color: #555; "><strong>場所:</strong> 体育館</p>
                                 <p style="color: #555; "><strong>時間:</strong> 9:00 AM - 3:00 PM</p>
-                                <button id="backToListButton" style="padding: 10px 20px; background-color: #007bff; color: #fff; border: none; border-radius: 5px; cursor: pointer;">高校三年生棟の企画一覧に戻る</button>
+                                <button id="backToListButton" style="padding: 10px 20px; background-color: #007bff; color: #fff; border: none; border-radius: 5px; cursor: pointer;">躍動館の企画一覧に戻る</button>
                             </div>
                         `;
                         break;
@@ -1377,7 +1468,7 @@ presented by デジタルクリエイト部</p>
                                 <p style="color: #26608c; font-weight: bold; font-size: 120%;"><strong>企画開催場所と時間</strong></p>
                                 <p style="color: #555; "><strong>場所:</strong> 体育館</p>
                                 <p style="color: #555; "><strong>時間:</strong> 10:00 AM - 4:00 PM</p>
-                                <button id="backToListButton" style="padding: 10px 20px; background-color: #007bff; color: #fff; border: none; border-radius: 5px; cursor: pointer;">高校三年生棟の企画一覧に戻る</button>
+                                <button id="backToListButton" style="padding: 10px 20px; background-color: #007bff; color: #fff; border: none; border-radius: 5px; cursor: pointer;">躍動館の企画一覧に戻る</button>
                             </div>
                         `;
                         break;
