@@ -10,11 +10,7 @@ const facilities = {
             },
             {
                 id: '一番怖いtiktokコンテスト・コスチュームコンテスト特設会場',     //追加ずみ
-                img: 'img/halloween-4585684_1280.jpg'
-            },
-            {
-                id: 'コドラボWONDER KIDS LABO',           //追加ずみ
-                img: 'img/halloween-4585684_1280.jpg'
+                img: 'img/MapFloor/EventImage/TickTock.jpeg'
             },
             {
                 id: 'ふわふわキュートなモールドール',           //追加ずみ
@@ -29,20 +25,24 @@ const facilities = {
                 img: 'img/MapFloor/EventImage/China.jpeg'
             },
             {
-                id: 'NISHIMURA TAKUさん',          //追加ずみ
+                id: '楽しくハロウィングッズを作ろう♬',          //追加ずみ
                 img: 'img/MapFloor/EventImage/Pupkin.jpeg'
             },
             {
-                id: 'ポケモンカードバトル',          //追加ずみ
-                img: 'img/halloween-4585684_1280.jpg'
+                id: 'ポケモンカードバトル1',          //追加ずみ
+                img: 'img/MapFloor/EventImage/Pokeka.jpeg'
             },
             {
                 id: 'ポケモン!フリー対戦',          //追加ずみ
-                img: 'img/halloween-4585684_1280.jpg'
+                img: 'img/MapFloor/EventImage/Pokeka.jpeg'
             },
             {
-                id: '新しいイベント',
-                img: 'img/new-event.jpg'
+                id: '革のキーホルダー＆アクセ作り',          //追加ずみ
+                img: 'img/MapFloor/EventImage/KawaKihoruda.jpeg'
+            },
+            {
+                id: 'able! FACTORY　就労継続支援B型事務所: アクセサリー作り',          //追加ずみ
+                img: 'img/MapFloor/EventImage/100yenAkusesari.jpeg'
             }
         ],
     },
@@ -52,12 +52,8 @@ const facilities = {
         lat: 35.89106,
         events: [
             {
-                id: '企画C',
-                img: 'img/halloween-4585684_1280.jpg'
-            },
-            {
-                id: '企画D',
-                img: 'img/halloween-4585684_1280.jpg'
+                id: 'HONDA　スポーツカー展示',
+                img: 'img/MapFloor/EventImage/Honda.jpeg'
             }
         ],
     },
@@ -68,21 +64,11 @@ const facilities = {
         events: [
             {
                 id: 'AIクッキング',
-                img: 'img/halloween-4585684_1280.jpg'
+                img: 'img/MapFloor/EventImage/AI Cooking.jpeg'
             }
         ],
     },
-    新しい施設: {
-        type: 'newFacility',
-        lon: 139.41909,
-        lat: 35.89158,
-        events: [
-            {
-                id: '新しいイベント',
-                img: 'img/new-event.jpg'
-            }
-        ],
-    },
+
     // 野球グラウンド: {
     //     type: 'highSchool',
     //     lon: 139.419048, 
@@ -104,12 +90,8 @@ const facilities = {
         lat: 35.89028,
         events: [
             {
-                id: '瞑想の広場',
-                img: 'img/halloween-4585684_1280.jpg'
-            },
-            {
-                id: '企画J',
-                img: 'img/halloween-4585684_1280.jpg'
+                id: 'HalloweenPhotoSpot',
+                img: 'img/MapFloor/EventImage/PhotoSpot.jpeg'
             }
         ],
     },
@@ -146,8 +128,8 @@ const facilities = {
         lat: 35.88967,      //中心座標を取得している
         events: [
             {
-                id: 'みんなで蘇らせるお化けの街',   //これが大学等でやるやつ
-                img: 'img/MapFloor/EventImage/DaigakuLogo.png'
+                id: 'みんなで蘇らせるお化けの街: ロゴ・怖いアニメキャラクターコンテスト',   //これが大学等でやるやつ
+                img: 'img/MapFloor/EventImage/logoContest.png'
             }
         ],
     },
