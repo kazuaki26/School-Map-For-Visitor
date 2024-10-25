@@ -59,15 +59,11 @@ const coordinates = [
 
 let currentPinLayer = null;
 
-// Function to create event list
-function createEventList(facilityId) {
-    const facility = facilities[facilityId];
-    const type = facility.type;
-    const events = facility.events;
-
+// function to create all events list
+async function _createEventList(facilityId, events) {
     let newEventList = `
         <h3 style="font-size: 1.8em; color: #2c3e50; margin-bottom: 15px; border-left: 5px solid #2980b9; padding-left: 10px;">${facilityId}の企画一覧</h3>
-        <ul id="eventList_${type}" style="${EVENT_LIST_STYLE}"></ul>
+        <ul id="eventList" style="${EVENT_LIST_STYLE}"></ul>
         <button id = "showFloorMapButton_${facilityId}"
             style = "padding: 10px 20px;
             background-color: #007bff;
@@ -79,12 +75,30 @@ function createEventList(facilityId) {
         </button >`;
 
     // 企画のリストから eventListItem を作成
-    events.forEach(event => {
-        getWaitingTime(event.id).then(waitingTime => {
-            document.getElementById(`eventList_${type}`).innerHTML +=
-                createEventListItem(event.id, waitingTime, event.img);
-        });
-    });
+    for (const event of events) {
+        const waitingTime = await getWaitingTime(event.id);
+        newEventList += createEventListItem(event.id, waitingTime, event.img);
+    }
+
+    return newEventList;
+}
+
+// Function to create event list
+async function createEventList(facilityId) {
+    const facility = facilities[facilityId];
+    let events = facility && facility.events || null;
+
+    if (events !== null) {
+        return _createEventList(facilityId, events);
+    }
+
+    // TODO: this is bit hacky, but it works for now
+    let newEventList = '';
+    for (const key in facilities) {
+        if (facilities[key].events) {
+            newEventList += await _createEventList(key, facilities[key].events);
+        }
+    }
 
     return newEventList;
 }
@@ -92,7 +106,7 @@ function createEventList(facilityId) {
 // Function to create event list item
 function createEventListItem(eventName, waitingTime, imageSrc) {
     return `
-        <li>
+        <li style="list-style: none;">
             <div style="${EVENT_ITEM_STYLE}">
                 <div style="display: flex; align-items: center;">
                     <img src="${imageSrc}" alt="${eventName}" width="100" style="${EVENT_IMAGE_STYLE}"/>
@@ -264,9 +278,9 @@ function createPin(facilityId) {
 //     createModal(facilityId);
 // }
 // 企画リストを表示する関数
-function renderEventListForFacility(facilityId) {
+async function renderEventListForFacility(facilityId) {
     const facility = facilities[facilityId];
-    eventList.innerHTML = createEventList(facilityId);
+    eventList.innerHTML = await createEventList(facilityId);
 
     // 画面の中心を移動
     const view = map.getView();
@@ -949,7 +963,7 @@ if (navigator.geolocation) {
             const eventListButton = document.getElementById('eventListButton');
 
          
-            map.on('singleclick', function (evt) {
+            map.on('singleclick', async (evt) => {
                 const feature = map.forEachFeatureAtPixel(evt.pixel, function (feature, layer) {
                     if (layer === school || layer === High3 || layer === deepGreenLayer || layer === JuniorHigh  || layer === ScienceHall  || layer === univ  || layer === GateAndBus ) {
                         return feature;
@@ -968,7 +982,7 @@ if (navigator.geolocation) {
                         // 各施設の企画名と画像リストを表示
                         facilityDetails.style.display = 'none';
                         eventList.style.display = 'block';
-                        renderEventListForFacility(facility);
+                        await renderEventListForFacility(facility);
 
                         bottomSheet.classList.add('expanded');
 
@@ -983,11 +997,11 @@ if (navigator.geolocation) {
             bottomSheet.style.maxHeight = '80vh'; // 最大高さを設定
 
             // ブラウザのバックボタンで戻った時の処理
-            window.addEventListener('popstate', function (event) {
+            window.addEventListener('popstate', async (event) => {
                 if (event.state && event.state.facility) {
                     const facility = event.state.facility;
                     facilityName.textContent = facility;
-                    renderEventListForFacility(facility);
+                    await renderEventListForFacility(facility);
                     bottomSheet.classList.add('expanded');
                 } else {
                     // 初期状態に戻す処理
@@ -1615,14 +1629,14 @@ function getWaitingTime(eventName) {
 }
 
 // 企画詳細から企画一覧に戻るボタンのクリック時の処理
-document.addEventListener('click', function (event) {
+document.addEventListener('click', async (event) => {
     if (event.target && event.target.id === 'backToListButton') {
         const facility = facilityName.textContent;
         facilityDetails.style.display = 'none';
         eventList.style.display = 'block';
 
         // 企画リストを表示する関数を呼び出す
-        renderEventListForFacility(facility);
+        await renderEventListForFacility(facility);
     }
 });
 
@@ -1631,7 +1645,6 @@ let isDragging = false;
 let startY = 0;
 let startHeight = 0;
 
-const dragBar = document.getElementById('dragBar');
 const dragBarContainer = document.getElementById('dragBarContainer');
 // const bottomSheet = document.getElementById('bottomSheet'); // bottomSheet の要素を取得
 
@@ -1728,6 +1741,15 @@ document.addEventListener('touchend', function () {
     }
 });
 
+// 企画一覧ボタンのクリック時の処理
+eventListButton.addEventListener('click', async () => {
+    eventList.innerHTML = '';
+
+    for (const facility in facilities) {
+        eventList.innerHTML += await createEventList(facility);
+    }
+});
+
 // ホームボタンのクリック時の処理
 homeButton.addEventListener('click', function () {
     facilityName.style.display = 'none';
@@ -1779,53 +1801,6 @@ homeButton.addEventListener('click', function () {
 `; 
                 bottomSheet.classList.add('expanded'); // 最初の画面でボトムシートを展開
             });
-
-
-        // 企画一覧ボタンのクリック時の処理
-        eventListButton.addEventListener('click', function () {
-            facilityName.textContent = '企画一覧';
-            facilityDetails.textContent = '';
-            
-
-                eventList.innerHTML = `
-                <h3 style="font-size: 1.8em; color: #2c3e50; margin-bottom: 15px; border-left: 5px solid #2980b9; padding-left: 10px;">高校棟の企画一覧</h3>
-                <ul id="eventListHighSchoolAll" style="list-style: none; padding: 0; margin: 0;"></ul>
-                <ul id="eventListHighSchoolAll2" style="list-style: none; padding: 0; margin: 0;"></ul>
-                
-            `;  // 後で使用するためにIDを設定
-
-            // 企画Aの待ち時間を取得して表示
-            getWaitingTime('企画A').then(waitingTime => {
-                document.getElementById('eventListHighSchoolAll').innerHTML += `
-                    <li>
-                        <div style="display: flex; flex-direction: column; box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2); padding: 10px; border-radius: 5px; background-color: #fff; margin-bottom: 10px;">
-                            <div style="display: flex; align-items: center;">
-                                <img src="img/halloween-4585684_1280.jpg" alt="Event 1" width="100" style="margin-right: 10px; border-radius: 5px;"/>
-                                <span style="font-size: 1.2em; font-weight: bold;">企画A</span>
-                            </div>
-                            <span style="font-size: 1.1em; color: #333;">待ち時間: ${waitingTime}</span>
-                        </div>
-                    </li>`;
-            });
-
-            // 企画Bの待ち時間を取得して表示
-            getWaitingTime('企画B').then(waitingTime => {
-                document.getElementById('eventListHighSchoolAll').innerHTML += `
-                    <li>
-                        <div style="display: flex; flex-direction: column; box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2); padding: 10px; border-radius: 5px; background-color: #fff; margin-bottom: 10px;">
-                            <div style="display: flex; align-items: center;">
-                                <img src="img/halloween-4585684_1280.jpg" alt="Event 2" width="100" style="margin-right: 10px; border-radius: 5px;"/>
-                                <span style="font-size: 1.2em; font-weight: bold;">企画B</span>
-                            </div>
-                            <span style="font-size: 1.1em; color: #333;">待ち時間: ${waitingTime}</span>
-                        </div>
-                    </li>`;
-            });
-            
-        });
-
-
-
 
         // ピンを立てる
         const pin4 = new ol.Feature({
