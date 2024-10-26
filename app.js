@@ -1502,7 +1502,7 @@ homeButton.addEventListener('click', function () {
         function createHospitalityStyle() {
             return new ol.style.Style({
                 text: new ol.style.Text({
-                    text: 'HOSPIVAL(リンク)',
+                    text: '西武文理大学学園祭\nHOSPIVAL(リンク)',
                     font: 'bold 20px Calibri,sans-serif',
                     fill: new ol.style.Fill({
                         color: '#000',
