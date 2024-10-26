@@ -1069,10 +1069,10 @@ if (navigator.geolocation) {
                 style: function (feature) {
                     return new ol.style.Style({
                         fill: new ol.style.Fill({
-                            color: 'rgba(66, 255, 98, 0.6)',
+                            color: 'rgba(128, 0, 128, 0.6)', // 紫色
                         }),
                         stroke: new ol.style.Stroke({
-                            color: '#4c9c49',
+                            color: '#800080', // 紫色
                             width: 3,
                         }),
                         text: new ol.style.Text({
@@ -1261,24 +1261,21 @@ homeButton.addEventListener('click', function () {
     facilityName.style.display = 'none';
     facilityDetails.style.display = 'none';
     eventList.innerHTML = `
-   <h3 style="font-size: 1.8rem; color: #ff8c00; text-align: left; border-bottom: 2px solid #ff8c00; padding-bottom: 10px;">使い方や表示内容</h3>
-    <p style="font-size: 1.1rem; line-height: 1.8; color: #363636; text-align: justify;">
-      <strong style="font-size: 1.2rem;">西武学園文理 × 狭山市 ハロウィンイベントへようこそ！</strong>
-      <br><br>
-      一年に一度だけ、学校が魔法に包まれる夜がやってきました！この特別なマップを使って、あなたもハロウィンのワクワクする冒険に出かけましょう。地図上の施設をクリックするだけで、
-      そこで繰り広げられている企画やイベントの詳細をチェックできます。<br>
-      お気に入りのイベントを選んで、さらに詳しい情報をゲットしてみてください！
-      <br><br>
-      さらに、リアルタイムで更新される待ち時間情報を活用すれば、ストレスなくスムーズに楽しめます。
-      赤い三角のマークが、魔法の扉、つまり各施設の入り口を示しています。どこへ行こうか迷うのも楽しいですよね！
-      <br></p>
-<p style="font-size: 1.1rem; line-height: 1.8; color: #363636; text-align: justify;"><strong style="font-size: 1.2rem;">
-      さあ、心躍るハロウィンの冒険へ踏み出しましょう！<br>
-      この夜、あなたを待っているのは何でしょうか？驚きと楽しさに満ちたひとときを、思う存分味わってください。</strong></p>
-<p style="font-size: 0.7rem; line-height: 1.8; color: #757474; text-align: justify;">
-      これは、ウェブ上で閲覧可能なハロウィンイベントマップの案内です。狭山市と西武学園の合同ハロウインイベントのために開発されました。
-    </p>
-`; 
+                    <h3 style="font-size: 1.8rem; color: #ff8c00; text-align: left; border-bottom: 2px solid #ff8c00; padding-bottom: 10px;">使い方や表示内容</h3>
+                        <p style="font-size: 1.1rem; line-height: 1.8; color: #363636; text-align: justify;">
+                        <strong style="font-size: 1.2rem;">西武学園文理 × 狭山市 ハロウィンイベントへようこそ！</strong>
+                        一年に一度、学校が魔法に包まれるハロウィンナイトがやってきました！<br>
+                        特別なマップを使って、各施設で開催されるイベントの詳細をチェックし、お気に入りを選んで楽しみましょう。
+                        待ち時間もリアルタイムで更新されるので、スムーズに巡ることができます。
+                        赤い三角マークが各施設の入口を示しており、次の冒険先に迷うのも楽しいですよ！</p>
+                    <p style="font-size: 1.1rem; line-height: 1.8; color: #363636; text-align: justify;"><strong style="font-size: 1.2rem;">
+                        さあ、驚きとワクワクが待つハロウィンの冒険へ出発しましょう！</strong><br>
+                        <strong style="font-size: 1.2rem;">本場内マップシステム開発: デジタルクリエイト部副部長 熊谷和晃
+                        </p>
+                    <p style="font-size: 0.8rem; line-height: 1.8; color: #757474; text-align: justify;">
+                        これは、ウェブ上で閲覧可能なハロウィンイベントマップの案内です。狭山市と西武学園の合同ハロウインイベントのために開発されました。</strong>
+                        </p>
+                    `; 
                 bottomSheet.classList.add('expanded'); // ホームボタンを押したときにボトムシートを展開
             });
 
@@ -1287,24 +1284,21 @@ homeButton.addEventListener('click', function () {
                 facilityName.style.display = 'none';
                 facilityDetails.style.display = 'none';
                 eventList.innerHTML = `
-   <h3 style="font-size: 1.8rem; color: #ff8c00; text-align: left; border-bottom: 2px solid #ff8c00; padding-bottom: 10px;">使い方や表示内容</h3>
-    <p style="font-size: 1.1rem; line-height: 1.8; color: #363636; text-align: justify;">
-      <strong style="font-size: 1.2rem;">西武学園文理 × 狭山市 ハロウィンイベントへようこそ！</strong>
-      <br><br>
-      一年に一度だけ、学校が魔法に包まれる夜がやってきました！この特別なマップを使って、あなたもハロウィンのワクワクする冒険に出かけましょう。地図上の施設をクリックするだけで、
-      そこで繰り広げられている企画やイベントの詳細をチェックできます。<br>
-      お気に入りのイベントを選んで、さらに詳しい情報をゲットしてみてください！
-      <br><br>
-      さらに、リアルタイムで更新される待ち時間情報を活用すれば、ストレスなくスムーズに楽しめます。
-      赤い三角のマークが、魔法の扉、つまり各施設の入り口を示しています。どこへ行こうか迷うのも楽しいですよね！
-      <br></p>
-<p style="font-size: 1.1rem; line-height: 1.8; color: #363636; text-align: justify;"><strong style="font-size: 1.2rem;">
-      さあ、心躍るハロウィンの冒険へ踏み出しましょう！<br>
-      この夜、あなたを待っているのは何でしょうか？驚きと楽しさに満ちたひとときを、思う存分味わってください。</strong></p>
-<p style="font-size: 0.7rem; line-height: 1.8; color: #757474; text-align: justify;">
-      これは、ウェブ上で閲覧可能なハロウィンイベントマップの案内です。狭山市と西武学園の合同ハロウインイベントのために開発されました。
-    </p>
-`; 
+                    <h3 style="font-size: 1.8rem; color: #ff8c00; text-align: left; border-bottom: 2px solid #ff8c00; padding-bottom: 10px;">使い方や表示内容</h3>
+                        <p style="font-size: 1.1rem; line-height: 1.8; color: #363636; text-align: justify;">
+                        <strong style="font-size: 1.2rem;">西武学園文理 × 狭山市 ハロウィンイベントへようこそ！</strong>
+                        一年に一度、学校が魔法に包まれるハロウィンナイトがやってきました！<br>
+                        特別なマップを使って、各施設で開催されるイベントの詳細をチェックし、お気に入りを選んで楽しみましょう。
+                        待ち時間もリアルタイムで更新されるので、スムーズに巡ることができます。
+                        赤い三角マークが各施設の入口を示しており、次の冒険先に迷うのも楽しいですよ！</p>
+                    <p style="font-size: 1.1rem; line-height: 1.8; color: #363636; text-align: justify;"><strong style="font-size: 1.2rem;">
+                        さあ、驚きとワクワクが待つハロウィンの冒険へ出発しましょう！</strong><br>
+                        <strong style="font-size: 1.2rem;">本場内マップシステム開発: デジタルクリエイト部副部長 熊谷和晃
+                        </p>
+                    <p style="font-size: 0.8rem; line-height: 1.8; color: #757474; text-align: justify;">
+                        これは、ウェブ上で閲覧可能なハロウィンイベントマップの案内です。狭山市と西武学園の合同ハロウインイベントのために開発されました。</strong>
+                        </p>
+                    `; 
                 bottomSheet.classList.add('expanded'); // 最初の画面でボトムシートを展開
             });
 
@@ -1428,3 +1422,69 @@ homeButton.addEventListener('click', function () {
         //         bottomSheet.classList.add('expanded');
         //     }
         // });
+
+        // Function to create Seimon Gate style with rotation
+       
+       
+       
+        // function createSeimonGateStyle(rotation) {
+        //     return function(feature, resolution) {
+        //     const scale = Math.max(0.008 / resolution, 0.005); // Adjust the scale based on the resolution, with a minimum size
+        //     return new ol.style.Style({
+        //     image: new ol.style.Icon({
+        //     src: '', // Use the specified image source　　　img/MapFloor/EventImage/SeimonGateInit.png
+        //     scale: scale, // Adjust the size of the image based on the resolution
+        //     anchor: [0.5, 1],
+        //     rotation: rotation // Apply rotation
+        //     })
+        //     });
+        //     };
+        // }
+
+        // // Create Seimon Gate feature　　　　lan lol　　北35.89034°, 東139.41708°
+        // const seimonGateFeature = new ol.Feature({
+        //     geometry: new ol.geom.Point(ol.proj.fromLonLat([139.41712, 35.89034])) // Coordinates for Seimon Gate
+        // });
+        // seimonGateFeature.setStyle(createSeimonGateStyle(Math.PI / -10)); // 45 degrees rotation
+        // // Create Seimon Gate layer
+        // const seimonGateLayer = new ol.layer.Vector({
+        //     source: new ol.source.Vector({
+        //     features: [seimonGateFeature]
+        //     }),
+        //     zIndex: 1000 // Set a high zIndex value to ensure this layer is on top
+        // });
+
+        // // Add Seimon Gate layer to the map
+        // map.addLayer(seimonGateLayer);
+
+        // // Function to create another image style with rotation
+        // function createAnotherImageStyle(rotation) {
+        //     return function(feature, resolution) {
+        //     const scale = Math.max(0.008 / resolution, 0.005); // Adjust the scale based on the resolution, with a minimum size
+        //     return new ol.style.Style({
+        //         image: new ol.style.Icon({
+        //         src: '', // Use the specified image source　img/MapFloor/EventImage/BusStopAddingToTheMap.jpg
+        //         scale: scale, // Adjust the size of the image based on the resolution
+        //         anchor: [0.5, 1],
+        //         rotation: rotation // Apply rotation
+        //         })
+        //     });
+        //     };
+        // }
+
+        // // Create another image feature
+        // const anotherImageFeature = new ol.Feature({
+        //     geometry: new ol.geom.Point(ol.proj.fromLonLat([139.41800, 35.89100])) // Coordinates for another image
+        // });
+        // anotherImageFeature.setStyle(createAnotherImageStyle(Math.PI / -30  )); // 45 degrees rotation
+
+        // // Create another image layer
+        // const anotherImageLayer = new ol.layer.Vector({
+        //     source: new ol.source.Vector({
+        //     features: [anotherImageFeature]
+        //     }),
+        //     zIndex: 1000 // Set a high zIndex value to ensure this layer is on top
+        // });
+
+        // // Add another image layer to the map
+        // map.addLayer(anotherImageLayer);
