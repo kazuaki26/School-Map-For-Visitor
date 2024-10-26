@@ -1457,34 +1457,34 @@ homeButton.addEventListener('click', function () {
         // Add Seimon Gate layer to the map
         map.addLayer(seimonGateLayer);
 
-        // // Function to create another image style with rotation
-        // function createAnotherImageStyle(rotation) {
-        //     return function(feature, resolution) {
-        //     const scale = Math.max(0.008 / resolution, 0.005); // Adjust the scale based on the resolution, with a minimum size
-        //     return new ol.style.Style({
-        //         image: new ol.style.Icon({
-        //         src: 'img/MapFloor/EventImage/BusStopAddingToTheMap.jpg', // Use the specified image source　img/MapFloor/EventImage/BusStopAddingToTheMap.jpg
-        //         scale: scale, // Adjust the size of the image based on the resolution
-        //         anchor: [0.5, 1],
-        //         rotation: rotation // Apply rotation
-        //         })
-        //     });
-        //     };
-        // }
+        // Function to create another image style with rotation
+        function createAnotherImageStyle(rotation) {
+            return function(feature, resolution) {
+            const scale = Math.max(0.035 / resolution, 0.008); // Adjust the scale based on the resolution, with a minimum size
+            return new ol.style.Style({
+                image: new ol.style.Icon({
+                src: 'img/MapFloor/EventImage/BusStopAddingToTheMap.png', // Use the specified image source　img/MapFloor/EventImage/BusStopAddingToTheMap.jpg
+                scale: scale, // Adjust the size of the image based on the resolution
+                anchor: [0.5, 1],
+                rotation: rotation // Apply rotation
+                })
+            });
+            };
+        }
 
-        // // Create another image feature
-        // const anotherImageFeature = new ol.Feature({
-        //     geometry: new ol.geom.Point(ol.proj.fromLonLat([139.41800, 35.89100])) // Coordinates for another image
-        // });
-        // anotherImageFeature.setStyle(createAnotherImageStyle(Math.PI / -30  )); // 45 degrees rotation
+        // Create another image feature
+        const anotherImageFeature = new ol.Feature({
+            geometry: new ol.geom.Point(ol.proj.fromLonLat([139.41715, 35.89001])) // Coordinates for another image
+        });
+        anotherImageFeature.setStyle(createAnotherImageStyle(0)); // No rotation
 
-        // // Create another image layer
-        // const anotherImageLayer = new ol.layer.Vector({
-        //     source: new ol.source.Vector({
-        //     features: [anotherImageFeature]
-        //     }),
-        //     zIndex: 1000 // Set a high zIndex value to ensure this layer is on top
-        // });
+        // Create another image layer
+        const anotherImageLayer = new ol.layer.Vector({
+            source: new ol.source.Vector({
+            features: [anotherImageFeature]
+            }),
+            zIndex: 1000 // Set a high zIndex value to ensure this layer is on top
+        });
 
-        // // Add another image layer to the map
-        // map.addLayer(anotherImageLayer);
+        // Add another image layer to the map
+        map.addLayer(anotherImageLayer);
