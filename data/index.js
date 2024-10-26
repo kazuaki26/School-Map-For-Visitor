@@ -15,7 +15,7 @@ const facilities = {
                         <a href="https://sites.google.com/bunri-s.ed.jp/bunri-hospitality-halloween/超巨大お化け屋敷?authuser=0">
                             こちらから(外部特設サイト)
                         </a></strong>`,
-                time: '12:00 AM - 6:00 PM',
+                time: '12:00 AM - 5:00 PM',
                 location: '高校棟2階 地図上の入り口が目印'
             },
             {
@@ -138,7 +138,7 @@ const facilities = {
                         <a href="https://sites.google.com/bunri-s.ed.jp/bunri-hospitality-halloween/超巨大お化け屋敷?authuser=0">
                             こちらから(外部特設サイト)
                         </a></strong>`,
-                time: '12:00 AM - 6:00 PM',
+                time: '12:00 AM - 5:00 PM',
                 location: '高校棟2階 地図上の入り口が目印'
             },
             {
@@ -167,7 +167,7 @@ const facilities = {
                         <a href="https://sites.google.com/bunri-s.ed.jp/bunri-hospitality-halloween/超巨大お化け屋敷?authuser=0">
                             こちらから(外部特設サイト)
                         </a></strong>`,
-                time: '12:00 AM - 6:00 PM',
+                time: '12:00 AM - 5:00 PM',
                 location: '高校棟2階にお越しください。'
             },
             {
