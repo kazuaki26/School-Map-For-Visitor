@@ -1502,7 +1502,7 @@ homeButton.addEventListener('click', function () {
         function createHospitalityStyle() {
             return new ol.style.Style({
                 text: new ol.style.Text({
-                    text: 'Hospitality祭(リンク)',
+                    text: 'HOSPIVAL(リンク)',
                     font: 'bold 20px Calibri,sans-serif',
                     fill: new ol.style.Fill({
                         color: '#000',
@@ -1537,7 +1537,7 @@ homeButton.addEventListener('click', function () {
         map.on('singleclick', function (evt) {
             map.forEachFeatureAtPixel(evt.pixel, function (feature) {
                 if (feature === hospitalityFeature) {
-                    window.location.href = 'https://www.bunri-c.ac.jp/'; // Replace with the desired URL
+                    window.location.href = 'https://hospival.bunri-c.ac.jp/'; // Replace with the desired URL
                 }
             });
         });
