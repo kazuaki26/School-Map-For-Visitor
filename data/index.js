@@ -289,15 +289,15 @@ const facilities = {
             }
         ],
     },
-    HalloweenPhotoSpot: {
+    カボチャ提灯のバス停: {
         type: 'busstop',
-        lon: 139.41712, 
-        lat: 35.89034,      //中心座標を取得している
+        lon: 139.41715,
+        lat: 35.89001,      //中心座標を取得している
         events: [
             {
                 id: 'カボチャ提灯のバス停',   //これが大学等でやるやつ
                 img: 'img/MapFloor/EventImage/PhotoBusDis.png',
-                title: '西武文理バス停',
+                title: 'カボチャ提灯のバス停',
                 desc: `バス停にはたくさんのカボチャ提灯がずらり！ハロウィン気分満点のディスプレイがあなたをお出迎え。ユニークなカボチャと一緒に記念撮影を楽しもう。`,
                 time: '10:00 AM - 6:00 PM',
                 location: '西武文理バス停'
