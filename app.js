@@ -1494,3 +1494,50 @@ homeButton.addEventListener('click', function () {
 
         // Add another image layer to the map
         map.addLayer(anotherImageLayer);
+
+
+
+
+        // Function to create a style for the "Hospitality祭" label with a link
+        function createHospitalityStyle() {
+            return new ol.style.Style({
+                text: new ol.style.Text({
+                    text: 'Hospitality祭(リンク)',
+                    font: 'bold 20px Calibri,sans-serif',
+                    fill: new ol.style.Fill({
+                        color: '#000',
+                    }),
+                    stroke: new ol.style.Stroke({
+                        color: '#fff',
+                        width: 4,
+                    }),
+                    offsetY: -25,
+                }),
+            });
+        }
+
+        // Create a feature for the "Hospitality祭" label
+        const hospitalityFeature = new ol.Feature({
+            geometry: new ol.geom.Point(ol.proj.fromLonLat([139.41932, 35.89364])),
+        });
+        hospitalityFeature.setStyle(createHospitalityStyle());
+
+        // Create a layer for the "Hospitality祭" label
+        const hospitalityLayer = new ol.layer.Vector({
+            source: new ol.source.Vector({
+                features: [hospitalityFeature],
+            }),
+            zIndex: 1000, // Ensure this layer is on top
+        });
+
+        // Add the "Hospitality祭" layer to the map
+        map.addLayer(hospitalityLayer);
+
+        // Add a click event listener to the map for the "Hospitality祭" label
+        map.on('singleclick', function (evt) {
+            map.forEachFeatureAtPixel(evt.pixel, function (feature) {
+                if (feature === hospitalityFeature) {
+                    window.location.href = 'https://www.bunri-c.ac.jp/'; // Replace with the desired URL
+                }
+            });
+        });
