@@ -1427,35 +1427,35 @@ homeButton.addEventListener('click', function () {
        
        
        
-        // function createSeimonGateStyle(rotation) {
-        //     return function(feature, resolution) {
-        //     const scale = Math.max(0.008 / resolution, 0.005); // Adjust the scale based on the resolution, with a minimum size
-        //     return new ol.style.Style({
-        //     image: new ol.style.Icon({
-        //     src: '', // Use the specified image source　　　img/MapFloor/EventImage/SeimonGateInit.png
-        //     scale: scale, // Adjust the size of the image based on the resolution
-        //     anchor: [0.5, 1],
-        //     rotation: rotation // Apply rotation
-        //     })
-        //     });
-        //     };
-        // }
+        function createSeimonGateStyle(rotation) {
+            return function(feature, resolution) {
+            const scale = Math.max(0.01 / resolution, 0.006); // Adjust the scale based on the resolution, with a minimum size
+            return new ol.style.Style({
+            image: new ol.style.Icon({
+            src: 'img/MapFloor/EventImage/SeimonGateInit.png', // Use the specified image source　　　img/MapFloor/EventImage/SeimonGateInit.png
+            scale: scale, // Adjust the size of the image based on the resolution
+            anchor: [0.5, 1],
+            rotation: rotation // Apply rotation
+            })
+            });
+            };
+        }
 
-        // // Create Seimon Gate feature　　　　lan lol　　北35.89034°, 東139.41708°
-        // const seimonGateFeature = new ol.Feature({
-        //     geometry: new ol.geom.Point(ol.proj.fromLonLat([139.41712, 35.89034])) // Coordinates for Seimon Gate
-        // });
-        // seimonGateFeature.setStyle(createSeimonGateStyle(Math.PI / -10)); // 45 degrees rotation
-        // // Create Seimon Gate layer
-        // const seimonGateLayer = new ol.layer.Vector({
-        //     source: new ol.source.Vector({
-        //     features: [seimonGateFeature]
-        //     }),
-        //     zIndex: 1000 // Set a high zIndex value to ensure this layer is on top
-        // });
+        // Create Seimon Gate feature　　　　lan lol　　北35.89034°, 東139.41708°
+        const seimonGateFeature = new ol.Feature({
+            geometry: new ol.geom.Point(ol.proj.fromLonLat([139.41712, 35.89034])) // Coordinates for Seimon Gate
+        });
+        seimonGateFeature.setStyle(createSeimonGateStyle(Math.PI / -20)); // -15 degrees rotation
+        // Create Seimon Gate layer
+        const seimonGateLayer = new ol.layer.Vector({
+            source: new ol.source.Vector({
+            features: [seimonGateFeature]
+            }),
+            zIndex: 1000 // Set a high zIndex value to ensure this layer is on top
+        });
 
-        // // Add Seimon Gate layer to the map
-        // map.addLayer(seimonGateLayer);
+        // Add Seimon Gate layer to the map
+        map.addLayer(seimonGateLayer);
 
         // // Function to create another image style with rotation
         // function createAnotherImageStyle(rotation) {
@@ -1463,7 +1463,7 @@ homeButton.addEventListener('click', function () {
         //     const scale = Math.max(0.008 / resolution, 0.005); // Adjust the scale based on the resolution, with a minimum size
         //     return new ol.style.Style({
         //         image: new ol.style.Icon({
-        //         src: '', // Use the specified image source　img/MapFloor/EventImage/BusStopAddingToTheMap.jpg
+        //         src: 'img/MapFloor/EventImage/BusStopAddingToTheMap.jpg', // Use the specified image source　img/MapFloor/EventImage/BusStopAddingToTheMap.jpg
         //         scale: scale, // Adjust the size of the image based on the resolution
         //         anchor: [0.5, 1],
         //         rotation: rotation // Apply rotation
