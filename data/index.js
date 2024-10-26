@@ -291,8 +291,8 @@ const facilities = {
     },
     HalloweenPhotoSpot: {
         type: 'busstop',
-        lon: 139.41772,
-        lat: 35.88967,      //中心座標を取得している
+        lon: 139.41712, 
+        lat: 35.89034,      //中心座標を取得している
         events: [
             {
                 id: 'カボチャ提灯のバス停',   //これが大学等でやるやつ
