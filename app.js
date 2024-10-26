@@ -210,13 +210,13 @@ async function createEventDetail(facility, event, time, isAll) {
             <img src="${event.img}" alt="${eventName}" style="width: 100px; height: 100px; border-radius: 10px; margin-right: 15px;">
             <div>
                 <h3 style="color: #333; margin: 0;">${eventName}</h3>
-                <p style="color: #555; margin: 0; "><strong>待ち時間:</strong> ${waitingTime}</p>
+                <p style="color: #0a0f1f; margin: 0; "><strong>待ち時間:</strong> ${waitingTime}</p>
             </div>
         </div>
-        <p style="color: #555;">${event.desc}</p>
+        <p style="color: #0a0f1f;">${event.desc}</p>
         <p style="color: #26608c; font-weight: bold; font-size: 120%;"><strong>企画開催場所と時間</strong></p>
-        <p style="color: #555; "><strong>場所:</strong>${event.location}</p>
-        <p style="color: #555; "><strong>時間:</strong>${event.time}</p>
+        <p style="color: #0a0f1f; "><strong>場所:</strong>${event.location}</p>
+        <p style="color: #0a0f1f; "><strong>時間:</strong>${event.time}</p>
     `;
 
     const backToListButton = document.createElement('button');
@@ -1334,8 +1334,8 @@ homeButton.addEventListener('click', function () {
         EnterObake.setStyle(new ol.style.Style({
            
             text: new ol.style.Text({
-                text: '入り口',
-                font: 'bold 20px Calibri,sans-serif', // 文字を大きくする
+                text: 'お化け屋敷',
+                font: 'bold 15px Calibri,sans-serif', // 文字を大きくする
                 fill: new ol.style.Fill({
                     color: '#000',
                 }),
@@ -1416,7 +1416,7 @@ homeButton.addEventListener('click', function () {
         //         facilityDetails.innerHTML = `
         //             <div style="padding: 20px; background-color: #f9f9f9; border-radius: 10px; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);">
         //                 <img src="${imageUrl}" alt="${name}" style="width: 100%; height: auto; border-radius: 10px; margin-bottom: 15px;">
-        //                 <p style="color: #555;">${description}</p>
+        //                 <p style="color: #0a0f1f;">${description}</p>
         //             </div>
         //         `;
         //         bottomSheet.classList.add('expanded');

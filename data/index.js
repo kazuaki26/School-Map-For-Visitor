@@ -5,10 +5,10 @@ const facilities = {
         lat: 35.89100,
         events: [
             {
-                id: '巨大なお化け屋敷',   //追加ずみ
+                id: '超巨大お化け屋敷',   //追加ずみ
                 img: 'img/MapFloor/EventImage/obake.jpg',
-                title: '巨大なお化け屋敷',
-                desc: `中学・高校の全長約380mに及ぶ廊下と13個もの教室を使用したお化け屋敷。全てを周るのに約15分（恐怖抜き）。デジタルクリエイト部お得意のプロジェクションマッピングを使ったものや廃病院をテーマにしたもの、ただの(？)一本道まで様々なものをご用意しています。
+                title: '超巨大お化け屋敷',
+                desc: `中学・高校の全長約380mに及ぶ廊下と13個もの教室を使用した超巨大お化け屋敷!全てを周るのに約15分（恐怖抜き）。デジタルクリエイト部お得意のプロジェクションマッピングを使ったものや廃病院をテーマにしたもの、ただの(？)一本道まで様々なものをご用意しています。
                                 <br>家族や友達と叫んだり、驚いたりすることで普段とは違う表情や反応を見られ、自然と笑顔や絆が深まるのも、お化け屋敷ならではの魅力です。ハロウィンといえばお化け屋敷、お化け屋敷といえばハロウィン！
                                 <br>26･27どちらも完全無料で常にやってます。これが文理の集大成！さまざまなテーマに沿った恐怖体験をぜひお楽しみください。
                                  <br><br><strong>詳細は 
@@ -209,28 +209,16 @@ const facilities = {
             {
                 id: 'HalloweenPhotoSpot',
                 img: 'img/MapFloor/EventImage/PhotoSpot.jpeg',
-                title: '',
-                desc: ``,
-                time: '',
-                location: ''
+                title: 'HalloweenPhotoSpot',
+                desc: `Hospitality Halloweenは一部狭山市との協働事業のイベントがあり、メインフォトスポットには
+                狭山市制施行70周年記念・文理佐藤学園60周年記念・Hospitality Halloween実行委員会のロゴが入っています。
+                <br>フォトスポット(映えスポット)で記念撮影をしてハロウィンの思い出を作りましょう！`,
+                time: '全時間',
+                location: '瞑想の広場'
             }
         ],
     },
-    HalloweenPhotoSpot: {
-        type: 'highSchool',
-        lon: 139.41714,
-        lat: 35.89001,
-        events: [
-            {
-                id: 'HalloweenPhotoSpot',
-                img: 'img/MapFloor/EventImage/welcom-1.png',
-                title: '',
-                desc: ``,
-                time: '',
-                location: ''
-            }
-        ],
-    },
+  
     ウェルカム10周年記念ゲート: {
         type: 'highSchool',
         lon: 139.41710,
@@ -262,8 +250,8 @@ const facilities = {
             {
                 id: '幽霊のいる人工芝グラウンド',
                 img: 'img/halloween-4585684_1280.jpg',
-                title: '総合グラウンド',
-                desc: `ここは立ち入り禁止！人工芝グラウンドには幽霊が出没中とのウワサも…。ハロウィンならではのゾクゾク体験をお楽しみください。`,
+                title: '幽霊のいる人工芝グラウンド',
+                desc: `ここは立ち入り禁止！人工芝グラウンドには幽霊が出没中とのウワサも…。ハロウィンならではのゾクゾク体験をお楽しみください。<br>記念撮影も大歓迎`,
                 time: '10:00 AM - 6:00 PM',
                 location: '人工芝グラウンド'
             }
