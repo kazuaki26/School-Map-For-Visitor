@@ -1262,15 +1262,15 @@ homeButton.addEventListener('click', function () {
     facilityDetails.style.display = 'none';
     eventList.innerHTML = `
                     <h3 style="font-size: 1.8rem; color: #ff8c00; text-align: left; border-bottom: 2px solid #ff8c00; padding-bottom: 10px;">使い方や表示内容</h3>
-                        <p style="font-size: 1.1rem; line-height: 1.8; color: #363636; text-align: justify;">
-                        <strong style="font-size: 1.2rem;">西武学園文理 × 狭山市 ハロウィンイベントへようこそ！</strong>
+                        <p style="font-size: 0.9rem; line-height: 1.8; color: #363636; text-align: justify;">
+                        <strong style="font-size: 1.1rem;">西武学園文理 × 狭山市 ハロウィンイベントへようこそ！</strong><br>
                         一年に一度、学校が魔法に包まれるハロウィンナイトがやってきました！<br>
                         特別なマップを使って、各施設で開催されるイベントの詳細をチェックし、お気に入りを選んで楽しみましょう。
                         待ち時間もリアルタイムで更新されるので、スムーズに巡ることができます。
                         赤い三角マークが各施設の入口を示しており、次の冒険先に迷うのも楽しいですよ！</p>
-                    <p style="font-size: 1.1rem; line-height: 1.8; color: #363636; text-align: justify;"><strong style="font-size: 1.2rem;">
+                    <p style="font-size: 0.9rem; line-height: 1.8; color: #363636; text-align: justify;"><strong style="font-size: 1.2rem;">
                         さあ、驚きとワクワクが待つハロウィンの冒険へ出発しましょう！</strong><br>
-                        <strong style="font-size: 1.2rem;">本場内マップシステム開発: デジタルクリエイト部副部長 熊谷和晃
+                        <strong style="font-size: 1.2rem; color: navy;">本場内マップシステム開発: デジタルクリエイト部副部長 熊谷和晃
                         </p>
                     <p style="font-size: 0.8rem; line-height: 1.8; color: #757474; text-align: justify;">
                         これは、ウェブ上で閲覧可能なハロウィンイベントマップの案内です。狭山市と西武学園の合同ハロウインイベントのために開発されました。</strong>
@@ -1285,15 +1285,15 @@ homeButton.addEventListener('click', function () {
                 facilityDetails.style.display = 'none';
                 eventList.innerHTML = `
                     <h3 style="font-size: 1.8rem; color: #ff8c00; text-align: left; border-bottom: 2px solid #ff8c00; padding-bottom: 10px;">使い方や表示内容</h3>
-                        <p style="font-size: 1.1rem; line-height: 1.8; color: #363636; text-align: justify;">
-                        <strong style="font-size: 1.2rem;">西武学園文理 × 狭山市 ハロウィンイベントへようこそ！</strong>
+                        <p style="font-size: 0.9rem; line-height: 1.8; color: #363636; text-align: justify;">
+                        <strong style="font-size: 1.1rem;">西武学園文理 × 狭山市 ハロウィンイベントへようこそ！</strong><br>
                         一年に一度、学校が魔法に包まれるハロウィンナイトがやってきました！<br>
                         特別なマップを使って、各施設で開催されるイベントの詳細をチェックし、お気に入りを選んで楽しみましょう。
                         待ち時間もリアルタイムで更新されるので、スムーズに巡ることができます。
                         赤い三角マークが各施設の入口を示しており、次の冒険先に迷うのも楽しいですよ！</p>
-                    <p style="font-size: 1.1rem; line-height: 1.8; color: #363636; text-align: justify;"><strong style="font-size: 1.2rem;">
+                    <p style="font-size: 0.9rem; line-height: 1.8; color: #363636; text-align: justify;"><strong style="font-size: 1.2rem;">
                         さあ、驚きとワクワクが待つハロウィンの冒険へ出発しましょう！</strong><br>
-                        <strong style="font-size: 1.2rem;">本場内マップシステム開発: デジタルクリエイト部副部長 熊谷和晃
+                        <strong style="font-size: 1.2rem; color: navy;">本場内マップシステム開発: デジタルクリエイト部副部長 熊谷和晃
                         </p>
                     <p style="font-size: 0.8rem; line-height: 1.8; color: #757474; text-align: justify;">
                         これは、ウェブ上で閲覧可能なハロウィンイベントマップの案内です。狭山市と西武学園の合同ハロウインイベントのために開発されました。</strong>
