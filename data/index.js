@@ -191,22 +191,6 @@ const facilities = {
             }
         ],
     },
-
-    // 野球グラウンド: {
-    //     type: 'highSchool',
-    //     lon: 139.419048, 
-    //     lat: 35.892583,
-    //     events: [
-    //         {
-    //             id: '企画G',
-    //             img: 'img/halloween-4585684_1280.jpg'
-    //         },
-    //         {
-    //             id: '企画H',
-    //             img: 'img/halloween-4585684_1280.jpg'
-    //         }
-    //     ],
-    // },
     瞑想の広場: {
         type: 'highSchool',
         lon: 139.41764,
@@ -285,7 +269,7 @@ const facilities = {
         events: [
             {
                 id: 'みんなで蘇らせるお化けの街: ロゴ・怖いアニメキャラクターコンテスト',   //これが大学等でやるやつ
-                img: 'img/MapFloor/EventImage/logoContest.png',
+                img: 'img/MapFloor/EventImage/HalloweenPoster.png',
                 title: 'みんなで蘇らせるお化けの街',
                 desc: `Bunri Halloween Character & logo Contest 2024 ~みんなで蘇らせるお化けの街~ <br />
                         presented by デジタルクリエイト部<br />
