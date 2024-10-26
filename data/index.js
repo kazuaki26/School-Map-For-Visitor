@@ -275,11 +275,11 @@ const facilities = {
         lat: 35.89020,      //中心座標を取得している
         events: [
             {
-                id: 'Haunted Shooting Party',
+                id: ' Haunted Shooting Party',
                 img: 'img/MapFloor/EventImage/DaigakuLogo.png',
-                title: 'ed Shooting Party',
+                title: 'Haunted Shooting Party <strong>12時30分から開催！！</strong>',
                 desc: `トロッコに乗ってデジタル技術を使ったシューティングゲームを楽しもう！！<br>ランキング上位を目指せ！！<br>ざひサイエンスホールにお越しください！`,
-                time: '10:00 AM - 6:00 PM',
+                time: '<strong>12:00 AM - 6:00 PM</strong>',
                 location: 'サイエンスホール'
             }
         ],
