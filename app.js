@@ -213,7 +213,7 @@ async function createEventDetail(facility, event, time, isAll) {
                 <p style="color: #0a0f1f; margin: 0; "><strong>待ち時間:</strong> ${waitingTime}</p>
             </div>
         </div>
-        <p style="color: #0a0f1f;">${event.desc}</p>
+       <p style="color: #0a0f1f; border: 1px solid orange; padding: 10px; border-radius: 5px; backdrop-filter: blur(5px); background-color: rgba(255, 165, 0, 0.1);">${event.desc}</p>
         <p style="color: #26608c; font-weight: bold; font-size: 120%;"><strong>企画開催場所と時間</strong></p>
         <p style="color: #0a0f1f; "><strong>場所:</strong>${event.location}</p>
         <p style="color: #0a0f1f; "><strong>時間:</strong>${event.time}</p>
