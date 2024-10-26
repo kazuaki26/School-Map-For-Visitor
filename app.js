@@ -1260,6 +1260,8 @@ window.addEventListener('popstate', async (event) => {
 homeButton.addEventListener('click', function () {
     facilityName.style.display = 'none';
     facilityDetails.style.display = 'none';
+    eventList.style.display = 'block';
+
     eventList.innerHTML = `
                     <h3 style="font-size: 1.8rem; color: #ff8c00; text-align: left; border-bottom: 2px solid #ff8c00; padding-bottom: 10px;">使い方</h3>
                         <p style="font-size: 0.9rem; line-height: 1.8; color: #363636; text-align: justify;">
@@ -1277,12 +1279,16 @@ homeButton.addEventListener('click', function () {
                         </p>
                     `; 
                 bottomSheet.classList.add('expanded'); // ホームボタンを押したときにボトムシートを展開
-            });
+    console.log("display", eventList.style.display);
+});
+
 
             // 最初の画面でホームの内容を表示
             document.addEventListener('DOMContentLoaded', function() {
                 facilityName.style.display = 'none';
                 facilityDetails.style.display = 'none';
+                eventList.style.display = 'block';
+
                 eventList.innerHTML = `
                     <h3 style="font-size: 1.8rem; color: #ff8c00; text-align: left; border-bottom: 2px solid #ff8c00; padding-bottom: 10px;">使い方</h3>
                         <p style="font-size: 0.9rem; line-height: 1.8; color: #363636; text-align: justify;">

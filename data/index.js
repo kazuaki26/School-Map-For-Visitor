@@ -1,8 +1,8 @@
 const facilities = {
     高校棟: {
         type: 'highSchool',
-        lon: 139.41800,
-        lat: 35.89100,
+        lon: 139.41786,
+        lat: 35.891080,
         events: [
             {
                 id: '超巨大お化け屋敷',   //追加ずみ
