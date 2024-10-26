@@ -268,7 +268,7 @@ const facilities = {
         lat: 35.88967,      //中心座標を取得している
         events: [
             {
-                id: 'みんなで蘇らせるお化けの街: ロゴ・怖いアニメキャラクターコンテスト',   //これが大学等でやるやつ
+                id: 'ロゴコンテスト！！　　みんなで蘇らせるお化けの街: ロゴ・怖いアニメキャラクターコンテスト',   //これが大学等でやるやつ
                 img: 'img/MapFloor/EventImage/HalloweenPoster.png',
                 title: 'みんなで蘇らせるお化けの街',
                 desc: `Bunri Halloween Character & logo Contest 2024 ~みんなで蘇らせるお化けの街~ <br />
@@ -276,7 +276,8 @@ const facilities = {
                         AIを使ってキャラクターやロゴを制作しよう！初心者でもデジタルクリエイト部部員が丁寧に教えます！作成したキャラクターが動き出すかも！`,
                 time: '10:00 AM - 6:00 PM',
                 location: '大学棟　101教室'
-            }
+            },
+            
         ],
     },
     カボチャ提灯のバス停: {
