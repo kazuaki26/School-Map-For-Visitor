@@ -31,7 +31,7 @@ const map = new ol.Map({
         new ol.layer.Tile({
             source: new ol.source.XYZ({
                 // MapTilerのタイルURL
-                url: 'https://api.maptiler.com/maps/dataviz/style.json?key=tqVzqU16MSX3nFIngcSj',
+                url: 'https://api.maptiler.com/maps/dataviz/{z}/{x}/{y}.png?key=tqVzqU16MSX3nFIngcSj',
             }),
         }),
     ],
