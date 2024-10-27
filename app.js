@@ -800,19 +800,14 @@ if (navigator.geolocation) {
                     geometry: new ol.geom.Point(userPosition),
                 });
 
-                // Create a style for the user's location marker
-                userLocationFeature.setStyle(
-                    new ol.style.Style({
-                        image: new ol.style.Circle({
-                            radius: 8,
-                            fill: new ol.style.Fill({ color: 'blue' }),
-                            stroke: new ol.style.Stroke({ color: 'white', width: 2 }),
-                        }),
-                    })
-                );
+                // Set initial style for the feature
+                userLocationFeature.setStyle(getUserLocationStyle(16)); // Initial outer ring size
 
                 // Add the feature to the vector layer
                 userLocationLayer.getSource().addFeature(userLocationFeature);
+
+                // Start the pulsing animation
+                startPulseAnimation(userLocationFeature);
             } else {
                 userLocationFeature.getGeometry().setCoordinates(userPosition);
             }
@@ -828,6 +823,60 @@ if (navigator.geolocation) {
     );
 } else {
     console.log('Geolocation is not supported by this browser.');
+}
+
+// Function to define styles for the user's location marker
+function getUserLocationStyle(outerRadius) {
+    return [
+        // Style for the central blue circle with a white border
+        new ol.style.Style({
+            image: new ol.style.Circle({
+                radius: 7,  // Size of the center circle
+                fill: new ol.style.Fill({ 
+                    color: 'rgba(0, 0, 255, 0.9)' // Solid blue center
+                }),
+                stroke: new ol.style.Stroke({
+                    color: 'rgba(255, 255, 255, 0.8)', 
+                    width: 2 
+                }),
+            }),
+        }),
+        // Style for the animated outer ring
+        new ol.style.Style({
+            image: new ol.style.RegularShape({
+                points: 40,
+                radius: outerRadius,  // Variable outer ring radius
+                radius2: outerRadius - 2,
+                angle: 0,
+                fill: new ol.style.Fill({
+                    color: 'rgba(64, 224, 208, 0.4)' // Turquoise blue outer ring
+                }),
+                stroke: new ol.style.Stroke({
+                    color: 'rgba(255, 255, 255, 0.4)', 
+                    width: 1 
+                })
+            })
+        })
+    ];
+}
+
+// Animation function for the pulsing effect on the outer ring
+function startPulseAnimation(feature) {
+    let radius = 16;
+    let growing = true; // Track if the ring is expanding or shrinking
+
+    setInterval(() => {
+        if (growing) {
+            radius += 0.8;
+            if (radius > 28) growing = false; // Switch to shrinking
+        } else {
+            radius -= 0.8;
+            if (radius < 16) growing = true; // Switch to expanding
+        }
+
+        // Update the style to apply the new outer ring size
+        feature.setStyle(getUserLocationStyle(radius));
+    }, 60); // Control animation speed
 }
 
             const school = new ol.layer.Vector({
