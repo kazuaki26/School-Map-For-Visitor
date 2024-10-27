@@ -31,7 +31,7 @@ const map = new ol.Map({
         new ol.layer.Tile({
             source: new ol.source.XYZ({
                 // MapTilerのタイルURL
-                url: 'https://api.maptiler.com/maps/dataviz/{z}/{x}/{y}.png?key=yQkawE5XFo6tPXoFgf1w',
+                url: 'https://api.maptiler.com/maps/dataviz/style.json?key=tqVzqU16MSX3nFIngcSj',
             }),
         }),
     ],
@@ -476,7 +476,7 @@ map.addLayer(triangleLayer);
 
 // GeoJSONデータを取得するためのソースを作成
 const geojsonSource = new ol.source.Vector({
-    url: 'https://api.maptiler.com/data/41c924b5-19bc-474e-8720-fab7fb7b51aa/features.json?key=yQkawE5XFo6tPXoFgf1w',
+    url: 'https://api.maptiler.com/data/41c924b5-19bc-474e-8720-fab7fb7b51aa/features.json?key=e5s8YlqdPeyG92JYTmqZ',
     format: new ol.format.GeoJSON(),
     strategy: ol.loadingstrategy.all // 全てのフィーチャーを読み込む
 
@@ -619,7 +619,7 @@ map.addLayer(InfoLayer);
 
 // GeoJSONデータソースの設定
 const geoDataSource = new ol.source.Vector({
-    url: 'https://api.maptiler.com/data/f0c73024-861d-4571-8d92-e9dfbc1570ef/features.json?key=yQkawE5XFo6tPXoFgf1w',
+    url: 'https://api.maptiler.com/data/59f73cba-8e60-410c-bf5f-2912dfcebbbc/features.json?key=tqVzqU16MSX3nFIngcSj',
     format: new ol.format.GeoJSON(),
     strategy: ol.loadingstrategy.all
 });
@@ -734,7 +734,7 @@ map.on('singleclick', function(evt) {
 //線を表示
 const maptilerDataLayer = new ol.layer.Vector({
     source: new ol.source.Vector({
-        url: 'https://api.maptiler.com/data/c41bb4dc-90ff-49b1-b6bf-308746bc8001/features.json?key=yQkawE5XFo6tPXoFgf1w',
+        url: 'https://api.maptiler.com/data/d4d8df74-14d6-4a69-a54c-6b249166991e/features.json?key=tqVzqU16MSX3nFIngcSj',
         format: new ol.format.GeoJSON(),
         strategy: ol.loadingstrategy.all // 全てのフィーチャーを読み込む
     }),
@@ -749,7 +749,7 @@ map.addLayer(maptilerDataLayer);
 
 const deepGreenLayer = new ol.layer.Vector({
     source: new ol.source.Vector({
-        url: 'https://api.maptiler.com/data/02131138-f171-43cd-9004-6680cec2ea66/features.json?key=yQkawE5XFo6tPXoFgf1w',
+        url: 'https://api.maptiler.com/data/5463b322-45ee-443f-be4c-a6a79d6c7fab/features.json?key=tqVzqU16MSX3nFIngcSj',
         format: new ol.format.GeoJSON(),
         strategy: ol.loadingstrategy.all // 全てのフィーチャーを読み込む
     }),
@@ -828,7 +828,7 @@ if (navigator.geolocation) {
 
             const school = new ol.layer.Vector({
                 source: new ol.source.Vector({
-                    url: 'https://api.maptiler.com/data/daffcf01-5e1d-4b8c-a8b0-061c4c566db4/features.json?key=yQkawE5XFo6tPXoFgf1w',
+                    url: 'https://api.maptiler.com/data/70559ff9-b255-4886-906d-909623aa95f6/features.json?key=tqVzqU16MSX3nFIngcSj',
                     format: new ol.format.GeoJSON(),
                     strategy: ol.loadingstrategy.all // 全てのフィーチャーを読み込む
 
@@ -864,7 +864,7 @@ if (navigator.geolocation) {
 
             const GateAndBus = new ol.layer.Vector({
                 source: new ol.source.Vector({
-                    url: 'https://api.maptiler.com/data/7d6f06ef-d0ce-4a64-9405-19f240ab238e/features.json?key=yQkawE5XFo6tPXoFgf1w',
+                    url: 'https://api.maptiler.com/data/5a6ade79-0635-4a2c-baa0-28aaf92d33d8/features.json?key=tqVzqU16MSX3nFIngcSj',
                     format: new ol.format.GeoJSON(),
                     strategy: ol.loadingstrategy.all // 全てのフィーチャーを読み込む
 
@@ -898,7 +898,7 @@ if (navigator.geolocation) {
 
             const ScienceHall = new ol.layer.Vector({
                 source: new ol.source.Vector({
-                    url: 'https://api.maptiler.com/data/5627df3d-3318-4c8e-b224-816464d13c00/features.json?key=yQkawE5XFo6tPXoFgf1w',
+                    url: 'https://api.maptiler.com/data/6a8c8c9a-cfc2-40f1-85e6-cb0ff9e4e733/features.json?key=tqVzqU16MSX3nFIngcSj',
                     format: new ol.format.GeoJSON(),
                     strategy: ol.loadingstrategy.all // 全てのフィーチャーを読み込む
 
@@ -931,7 +931,7 @@ if (navigator.geolocation) {
 
             const univ = new ol.layer.Vector({
                 source: new ol.source.Vector({
-                    url: 'https://api.maptiler.com/data/d7bf73a0-ab46-43f1-9d5b-c5d36feb07a7/features.json?key=yQkawE5XFo6tPXoFgf1w',
+                    url: 'https://api.maptiler.com/data/11ca82fb-c1fd-4f2c-8fa9-5125387a358e/features.json?key=tqVzqU16MSX3nFIngcSj',
                     format: new ol.format.GeoJSON(),
                     strategy: ol.loadingstrategy.all // 全てのフィーチャーを読み込む
 
@@ -965,7 +965,7 @@ if (navigator.geolocation) {
             
             const High3 = new ol.layer.Vector({
                 source: new ol.source.Vector({
-                    url: 'https://api.maptiler.com/data/009dbd55-d792-4cb3-b15d-b07984dd31b2/features.json?key=yQkawE5XFo6tPXoFgf1w',
+                    url: 'https://api.maptiler.com/data/34254e68-207b-432e-9045-d6e7c6355bb0/features.json?key=tqVzqU16MSX3nFIngcSj',
                     format: new ol.format.GeoJSON(),
                     strategy: ol.loadingstrategy.all // 全てのフィーチャーを読み込む
 
@@ -997,7 +997,7 @@ if (navigator.geolocation) {
             map.addLayer(High3);
             const HallWay = new ol.layer.Vector({
                 source: new ol.source.Vector({
-                    url: 'https://api.maptiler.com/data/e4b91902-f5ad-4477-a3ea-42cc1eca00cf/features.json?key=yQkawE5XFo6tPXoFgf1w',
+                    url: 'https://api.maptiler.com/data/6896b846-6ec3-4734-867d-c2c8d6fa3dcc/features.json?key=tqVzqU16MSX3nFIngcSj',
                     format: new ol.format.GeoJSON(),
                     strategy: ol.loadingstrategy.all // 全てのフィーチャーを読み込む
                 }),
@@ -1061,7 +1061,7 @@ if (navigator.geolocation) {
 
             const JuniorHigh = new ol.layer.Vector({
                 source: new ol.source.Vector({
-                    url: 'https://api.maptiler.com/data/98b31289-0243-47df-a3bb-509daa582224/features.json?key=yQkawE5XFo6tPXoFgf1w',
+                    url: 'https://api.maptiler.com/data/dfa532ee-e62f-4bdc-9493-75bdd009bb2e/features.json?key=tqVzqU16MSX3nFIngcSj',
                     format: new ol.format.GeoJSON(),
                     strategy: ol.loadingstrategy.all // 全てのフィーチャーを読み込む
 
