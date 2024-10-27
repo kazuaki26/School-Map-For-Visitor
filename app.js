@@ -475,29 +475,29 @@ const triangleLayer = new ol.layer.Vector({
 map.addLayer(triangleLayer);
 
 // GeoJSONデータを取得するためのソースを作成
-const geojsonSource = new ol.source.Vector({
-    url: 'https://api.maptiler.com/data/41c924b5-19bc-474e-8720-fab7fb7b51aa/features.json?key=e5s8YlqdPeyG92JYTmqZ',
-    format: new ol.format.GeoJSON(),
-    strategy: ol.loadingstrategy.all // 全てのフィーチャーを読み込む
+// const geojsonSource = new ol.source.Vector({
+//     url: 'https://api.maptiler.com/data/41c924b5-19bc-474e-8720-fab7fb7b51aa/features.json?key=yQkawE5XFo6tPXoFgf1w',
+//     format: new ol.format.GeoJSON(),
+//     strategy: ol.loadingstrategy.all // 全てのフィーチャーを読み込む
 
-});
+// });
 
-// 取得したデータを表示するためのレイヤーを作成
-const geojsonLayer = new ol.layer.Vector({
-    source: geojsonSource,
-    style: new ol.style.Style({
-        stroke: new ol.style.Stroke({
-            color: 'rgba(120, 123, 125, 0.6)', // 線の色を少し透明にする
-            width: 4 // 線の幅
-        })
-    })
-        });
+// // 取得したデータを表示するためのレイヤーを作成
+// const geojsonLayer = new ol.layer.Vector({
+//     source: geojsonSource,
+//     style: new ol.style.Style({
+//         stroke: new ol.style.Stroke({
+//             color: 'rgba(120, 123, 125, 0.6)', // 線の色を少し透明にする
+//             width: 4 // 線の幅
+//         })
+//     })
+//         });
 
 
 
 
 // 地図にレイヤーを追加
-map.addLayer(geojsonLayer);
+// map.addLayer(geojsonLayer);
 
 // 一定のズームアウトで三角の表示を消す
 map.getView().on('change:resolution', function() {
