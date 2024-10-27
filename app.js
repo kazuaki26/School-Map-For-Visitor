@@ -816,10 +816,6 @@ if (navigator.geolocation) {
             } else {
                 userLocationFeature.getGeometry().setCoordinates(userPosition);
             }
-
-            // Optionally, center the map on the user's location
-            map.getView().setCenter(userPosition);
-            map.getView().setZoom(18); // Adjust zoom level as needed
         },
         (error) => {
             console.error('Error obtaining geolocation: ', error);
