@@ -787,32 +787,35 @@ const userLocationLayer = new ol.layer.Vector({
 map.addLayer(userLocationLayer);
 
 // Geolocation API to get user position
-//this has channged
-// Geolocation API to get user position
 if (navigator.geolocation) {
-    navigator.geolocation.getCurrentPosition(
+    navigator.geolocation.watchPosition(
         (position) => {
             const coords = [position.coords.longitude, position.coords.latitude];
             const userPosition = ol.proj.fromLonLat(coords); // Convert to map projection
 
-            // Create a feature for the user's location
-            const userLocationFeature = new ol.Feature({
-                geometry: new ol.geom.Point(userPosition),
-            });
+            // Create or update a feature for the user's location
+            let userLocationFeature = userLocationLayer.getSource().getFeatures()[0];
+            if (!userLocationFeature) {
+                userLocationFeature = new ol.Feature({
+                    geometry: new ol.geom.Point(userPosition),
+                });
 
-            // Create a style for the user's location marker
-            userLocationFeature.setStyle(
-                new ol.style.Style({
-                    image: new ol.style.Circle({
-                        radius: 8,
-                        fill: new ol.style.Fill({ color: 'blue' }),
-                        stroke: new ol.style.Stroke({ color: 'white', width: 2 }),
-                    }),
-                })
-            );
+                // Create a style for the user's location marker
+                userLocationFeature.setStyle(
+                    new ol.style.Style({
+                        image: new ol.style.Circle({
+                            radius: 8,
+                            fill: new ol.style.Fill({ color: 'blue' }),
+                            stroke: new ol.style.Stroke({ color: 'white', width: 2 }),
+                        }),
+                    })
+                );
 
-            // Add the feature to the vector layer
-            userLocationLayer.getSource().addFeature(userLocationFeature);
+                // Add the feature to the vector layer
+                userLocationLayer.getSource().addFeature(userLocationFeature);
+            } else {
+                userLocationFeature.getGeometry().setCoordinates(userPosition);
+            }
 
             // Optionally, center the map on the user's location
             map.getView().setCenter(userPosition);
@@ -820,6 +823,11 @@ if (navigator.geolocation) {
         },
         (error) => {
             console.error('Error obtaining geolocation: ', error);
+        },
+        {
+            enableHighAccuracy: true,
+            maximumAge: 0,
+            timeout: 5000
         }
     );
 } else {
