@@ -3,270 +3,191 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="google-site-verification" content="XIaOZ2mt6vah5DVj_K9iBMEUkz6God5va01pgKt6ROY" />
-    <title>Map For Hospitality Halloween</title>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/ol@v10.1.0/ol.css">
-    <script src="https://cdn.jsdelivr.net/npm/ol@v10.1.0/dist/ol.js"></script>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/ol@latest/ol.css">
-    <script src="https://cdn.jsdelivr.net/npm/ol@latest/dist/ol.js"></script>
+    <title>Hospitality Halloween</title>
     <style>
+        /* 背景のグラデーション */
         body {
             margin: 0;
             padding: 0;
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(to bottom right, #1b003e, #00c2c7);
+            overflow-x: hidden;
+            color: #ffffff;
+            position: relative;
+            min-height: 100vh;
         }
 
-        .image-container {
-            overflow-x: scroll; /* スクロール可能に */
-            white-space: nowrap;
-            padding: 0 10%; /* 左右に空白を追加 */
-        }
-      
-        /* Spinner animation */
-        @keyframes spin {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
+        /* コンテナ */
+        .container {
+            max-width: 900px;
+            width: 90%;
+            margin: auto;
+            padding: 20px;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            text-align: center;
+            margin-top: 20px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            animation: slideIn 1.2s ease;
+            z-index: 1;
+            position: relative;
         }
 
-        /* Modal styles */
-        #spinnerModal {
+        /* スライドインアニメーション */
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* 見出し */
+        h1 {
+            font-size: 2.2rem;
+            margin-top: 0;
+            color: #00e7ff;
+            text-shadow: 1px 1px 5px rgba(0, 0, 0, 0.6);
+        }
+
+        /* リンクボタン */
+        .link-button {
+            display: inline-block;
+            margin: 20px 0;
+            padding: 12px 20px;
+            font-size: 1rem;
+            color: #ffffff;
+            background-color: #00c2c7;
+            border-radius: 30px;
+            text-decoration: none;
+            transition: 0.3s;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        .link-button:hover {
+            background-color: #00e7ff;
+            transform: scale(1.05);
+        }
+
+        /* 画像ギャラリー */
+        .gallery {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .gallery img {
+            width: 45%;
+            max-width: 200px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.3s;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .gallery img:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        /* ポップアップ */
+        .popup-overlay {
+            display: none;
             position: fixed;
             top: 0;
             left: 0;
             width: 100%;
             height: 100%;
-            background-color: rgba(0, 0, 0, 0.5);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            z-index: 1000;
-
-            position: fixed;
-        }
-        
-        /* Spinner styles */
-        #spinner {
-            border: 16px solid #f3f3f3;
-            border-top: 16px solid #3498db;
-            border-radius: 50%;
-            width: 80px;
-            height: 80px;
-            animation: spin 0.8s linear infinite;
+            background-color: rgba(0, 0, 0, 0.7);
             z-index: 1000;
         }
 
-        #map {
-            width: 100%;
-            height: 100vh;
-        }
-
-        #bottomSheet {
-            position: fixed;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            height: 50%; /* Initially, it's minimized */
-            background-color: white;
-            box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.3);
-            border-radius: 15px 15px 0 0;
-            transition: height 0.3s ease;
-            overflow: hidden;
-            z-index: 10;
-        }
-
-        /* ボトムシートをドラッグするバーのスタイル */
-        #dragBarContainer {
-            position: relative;
-            height: 30px; /* Adjust as needed */
-            width: 100%;
-        }
-
-        #dragBar {
-            position: relative;
-            top: auto;
-            left: auto;
-            height: 10px;
-            width: 60px;
-            background-color: #ccc; /* Original dragBar color */
-            cursor: ns-resize;
-            border-radius: 5px;
-            margin: 10px auto;
-        }
-
-        #dragBarContainer::before {
-            content: '';
+        .popup {
             position: absolute;
-            top: -20px; /* Adjust as needed */
-            left: 0;
-            right: 0;
-            bottom: -20px; /* Adjust as needed */
-            cursor: ns-resize;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 90%;
+            max-width: 600px;
+            background-color: rgba(0, 0, 0, 0.8);
+            padding: 20px;
+            border-radius: 8px;
+            max-height: 80%;
+            overflow-y: auto; /* スクロールバー */
         }
 
-        #bottomContent {
-            padding: 10px;
-            height: calc(100% - 20px); /* Account for the drag bar */
-            overflow-y: auto;
-        }
-
-        /* Minimized view */
-        #bottomSheet.minimized {
-            height: 30px;
-        }
-
-        /* Partially expanded view */
-        #bottomSheet.partially-expanded {
-            height: 30%;
-        }
-
-        /* Fully expanded view */
-        #bottomSheet.expanded {
-            height: 50%;
-        }
-
-        /* Bottom Sheet スタイル */
-        .bottom-sheet {
-            scroll-padding-top: 1.0rem;
-            position: fixed;
-            bottom: 0;
-            left: 0;
+        .popup img {
             width: 100%;
-            height: 65%; /* 必要に応じて調整 */
-            background-color: #fff;
-            box-shadow: 0px -2px 10px rgba(0, 0, 0, 0.2);
-            border-radius: 16px 16px 0 0;
-            overflow: hidden; /* ここを追加 */
-            transition: height 0.3s ease;
+            border-radius: 8px;
+            max-height: 70vh; /* 画像の高さを固定してスクロール */
         }
 
-        .bottom-sheet.minimized {
-            height: 40px;
-        }
-
-        .bottom-sheet.partially-expanded {
-            height: 30%;
-        }
-
-        .bottom-sheet.expanded {
-            height: 50%;
-        }
-
-        .bottom-sheet-content {
-            height: 100%;
-            overflow-y: auto; /* ここを追加 */
-            padding: 16px;
-        }
-        /* 新しいボタンエリアのスタイル */
-        .index-buttons {
-            position: absolute;
-            top: 0; /* 画面の一番上に表示 */
-            left: 0;
-            width: 100%;
-            z-index: 1000;
-            display: flex;
-            justify-content: center;
-            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1); /* 下部に軽い影を追加 */
-            flex-wrap: wrap; /* ボタンを折り返す */
-        }
-
-        /* ボタンのスタイル */
-        .index-button {
-            display: inline-block;
-            margin: 5px; /* 周囲のマージンを広くする */
-            padding: 12px 24px; /* パディングを調整してボタンをより押しやすく */
-            background: linear-gradient(45deg, #007bff, #0056b3); /* グラデーション背景 */
-            color: white;
-            border: none;
-            border-radius: 20px; /* 角を丸くして柔らかいデザインに */
-            cursor: pointer;
-            box-sizing: border-box;
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); /* ボタンに立体感を追加 */
-            transition: all 0.3s ease; /* アニメーションをスムーズに */
-            font-size: 1.1em; /* ボタンのテキストを少し大きく */
-            font-weight: bold; /* ボタンのテキストを強調 */
-            text-align: center; /* テキストを中央揃えに */
-            line-height: 1.5; /* テキストの行間を調整 */
-        }
-
-        /* ホバー時のスタイル */
-        .index-button:hover {
-            background: linear-gradient(45deg, #0056b3, #003d7a); /* ホバー時に背景色を少し暗く */
-            box-shadow: 0 6px 8px rgba(0, 0, 0, 0.15); /* ホバー時のシャドウを強く */
-            transform: translateY(-2px); /* ホバー時に少し浮かせる */
-        }
-
-        .back-button {
+        .popup-close {
             position: fixed;
-            top: 20px;
-            left: 20px;
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
-            background-color: #f0f0f0;
-            border: none;
+            top: 10px;
+            right: 10px;
+            font-size: 1.5rem;
+            color: #00e7ff;
             cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
             z-index: 1001;
         }
-
-        .back-button::before {
-            content: '←';
-            font-size: 24px;
-        }
-
-        /* モバイルデバイス向けのレスポンシブ調整 */
-        @media (max-width: 768px) {
-            .index-button {
-                font-size: 0.9em;
+        
+        /* メディアクエリ */
+        @media (max-width: 600px) {
+            h1 {
+                font-size: 1.8rem;
             }
-
-            #map {
-                height: calc(100vh - 120px); /* ボタン部分の高さを考慮してマップの高さを調整 */
+            p {
+                font-size: 0.9rem;
             }
-
-            #bottomSheet.expanded {
-                height: 45%;
+            .link-button {
+                font-size: 0.9rem;
+                padding: 10px 16px;
             }
         }
-
-     
     </style>
-    <script type="module" src="app.js"></script>
 </head>
 <body>
-    <!-- マップを表示 -->
-    <div id="map"></div>
+    <div class="container">
+        <h1>Hospitality Halloweenへお越しいただき、ありがとうございました！</h1>
+        <p>来年度の実施も行う予定なので、またお越しください！</p>
+        
+        <p>このページは、今回のHalloween用に本校在学生 <strong>2-AC1 熊谷和晃</strong> が総システム設計・開発を担当し、<strong>1-D3 伊藤瑠奈</strong> がフロアマップの制作を担当いたしました。</p>
+        
+        <!-- リンクボタン -->
+        <a href="index2.html" target="_blank" class="link-button">マップページはこちら</a>
 
-    <!-- Bottom sheet for displaying facility info -->
-    <div class="bottom-sheet" id="bottomSheet">
-        <div id="dragBarContainer">
-            <div id="dragBar"></div>
+        <!-- 画像ギャラリー -->
+        <div class="gallery">
+            <img src="1E2499A1-88DA-4790-B00B-3F8860C796D4_1_102_o.jpeg" alt="マップ画像1" onclick="openPopup('1E2499A1-88DA-4790-B00B-3F8860C796D4_1_102_o.jpeg')">
+            <img src="1E2499A1-88DA-4790-B00B-3F8860C796D4_1_102_o.jpeg" alt="マップ画像2" onclick="openPopup('1E2499A1-88DA-4790-B00B-3F8860C796D4_1_102_o.jpeg')">
+            <img src="D2C32139-06DA-4562-A1FC-8F1FAF543929_1_102_o.jpeg" alt="マップ画像3" onclick="openPopup('D2C32139-06DA-4562-A1FC-8F1FAF543929_1_102_o.jpeg')">
+            <img src="A4D4651E-DE1D-46B8-8153-7E66157CF70C_1_102_o.jpeg" alt="マップ画像4" onclick="openPopup('A4D4651E-DE1D-46B8-8153-7E66157CF70C_1_102_o.jpeg')">
         </div>
 
-        <p id="facilityDetails"></p>
-
-
-        <div class="bottom-sheet-content" id="bottomSheetContent">
-            <h2 id="facilityName"></h2>
-            <div style="padding-bottom: 10%;" id="eventList">
-                <!-- 企画リストをここに表示 -->
-            </div>
-            <div style="padding-bottom: 10%;" id="eventList2">
-                <!-- 企画リストをここに表示 -->
-            </div>
-        </div>
-
+        <h2>開発の流れ</h2>
+        <p>学校の地図をOPMで修正し、Maptilerに反映させました。次に、Maptilerでポリゴンを制作し、全校舎と出店のGeoJsonを制作しました。このGeoJsonをJavaScriptで「new ol.layer.Vector」を使って追加し、地図の中心位置やクリック時のアクションを条件分岐で設定しました。</p>
     </div>
-    <div class="index-buttons" id="indexButtons">
-        <button class="index-button" id="officialSiteButton" onclick="window.location.href='https://sites.google.com/bunri-s.ed.jp/bunri-hospitality-halloween/hospitalityhalloween?authuser=0'" style="margin-right: auto;">公式サイト</button>
-        <div style="margin-left: auto; display: flex;">
-            <button class="index-button" id="homeButton">ホーム</button>
-            <button class="index-button" id="eventListButton">企画一覧</button>
+
+    <!-- ポップアップ -->
+    <div id="popup-overlay" class="popup-overlay" onclick="closePopup()">
+        <div class="popup" onclick="event.stopPropagation()">
+            <span class="popup-close" onclick="closePopup()">&times;</span>
+            <img id="popup-image" src="" alt="拡大画像">
         </div>
     </div>
+
+    <script>
+        // ポップアップを開く関数
+        function openPopup(imageUrl) {
+            document.getElementById('popup-image').src = imageUrl;
+            document.getElementById('popup-overlay').style.display = 'block';
+        }
+
+        // ポップアップを閉じる関数
+        function closePopup() {
+            document.getElementById('popup-overlay').style.display = 'none';
+        }
+    </script>
 </body>
 </html>
-
-
-
